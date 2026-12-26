@@ -401,10 +401,12 @@ public sealed partial class LiveTaskWorkflowTests
         async Task EmitAsync(TaskEvent e)
         {
             string message = "barrier" + barrier++;
+            // ObserveAsync reads immediately on the calling thread. Subscribe before the stream starts changing the conversation.
+            Task received = ObserveAsync(workflow, () => state.Conversation.Any(item => item.Id == message && item.Text == "x"));
             await api.Events.Writer.WriteAsync(new("start-" + message, "session.text.started", "s", message, 0, null), TestContext.Current.CancellationToken);
             await api.Events.Writer.WriteAsync(e, TestContext.Current.CancellationToken);
             await api.Events.Writer.WriteAsync(new("delta-" + message, "session.text.delta", "s", message, 0, "x"), TestContext.Current.CancellationToken);
-            await ObserveAsync(workflow, () => state.Conversation.Any(item => item.Id == message && item.Text == "x"));
+            await received;
         }
 
         await EmitAsync(new("foreign", "session.execution.succeeded", "not-opened", null, 0, null));
@@ -629,7 +631,7 @@ public sealed partial class LiveTaskWorkflowTests
         Assert.Equal(1, api.PermissionCount);
     }
 
-    private sealed class Api : IWorkspaceConnection, ITaskConnection, IProjectFilesConnection
+    private class Api : IWorkspaceConnection, ITaskConnection, IProjectFilesConnection
     {
         public bool MissingFile { get; set; }
         public ProjectFilePreview FilePreview { get; set; } = new(FilePreviewKind.Text, "hello", false);
@@ -783,12 +785,12 @@ public sealed partial class LiveTaskWorkflowTests
                 await receive(e);
             }
         }
-        public Task<WorkspacePage<HistoryMessage>> HistoryAsync(string id, string? cursor, CancellationToken cancellationToken) => HistoryFailure is { } error ? Task.FromException<WorkspacePage<HistoryMessage>>(error) : Task.FromResult(
+        public virtual Task<WorkspacePage<HistoryMessage>> HistoryAsync(string id, string? cursor, CancellationToken cancellationToken) => HistoryFailure is { } error ? Task.FromException<WorkspacePage<HistoryMessage>>(error) : Task.FromResult(
             OlderHistory.Count > 0 ? cursor is null ? new(History, "older") : new(OlderHistory, null) :
             cursor is not null && _submitted is not null ? new WorkspacePage<HistoryMessage>([new(_submitted.Id, "user", _submitted.Text)], null) : new(History, RecoverInOlderHistory && _submitted is not null ? "older" : null));
         public Task<ProjectLocation> ResolveAsync(string directory, CancellationToken cancellationToken) => Task.FromResult(new ProjectLocation(directory, "project"));
         public Task ValidateDirectoryAsync(string directory, CancellationToken cancellationToken) => Task.CompletedTask;
-        public Task<WorkspacePage<WorkspaceSession>> SessionsAsync(string directory, string? cursor, CancellationToken cancellationToken) => Task.FromResult(new WorkspacePage<WorkspaceSession>([Session], null));
+        public virtual Task<WorkspacePage<WorkspaceSession>> SessionsAsync(string directory, string? cursor, CancellationToken cancellationToken) => Task.FromResult(new WorkspacePage<WorkspaceSession>([Session], null));
         public Task<WorkspaceSession> CreateAsync(string directory, CancellationToken cancellationToken)
         {
             CreateCalls++;
@@ -796,7 +798,7 @@ public sealed partial class LiveTaskWorkflowTests
             OtherSnapshots[created.Id] = Snapshot with { Session = created };
             return Task.FromResult(created);
         }
-        public Task<WorkspaceSession> SessionAsync(string id, CancellationToken cancellationToken) => Task.FromResult(OtherSnapshots.GetValueOrDefault(id)?.Session ?? Session);
+        public virtual Task<WorkspaceSession> SessionAsync(string id, CancellationToken cancellationToken) => Task.FromResult(OtherSnapshots.GetValueOrDefault(id)?.Session ?? Session);
         public void Dispose() { }
     }
 }

@@ -58,6 +58,10 @@ public sealed partial class SessionTaskState(string id, string directory, string
             AdmittedSubmissionId = AdmittedSubmissionId,
             Outcome = Outcome,
             Inbox = Inbox,
+            Revert = Revert,
+            HistoryIntent = HistoryIntent,
+            HistoryNotice = HistoryNotice,
+            ReplaceHistory = ReplaceHistory,
             QueueEdits = new(QueueEdits, StringComparer.Ordinal),
             QueueFeedback = QueueFeedback,
             QueueChange = QueueChange,
@@ -79,9 +83,10 @@ public sealed partial class SessionTaskState(string id, string directory, string
         return copy;
     }
     public bool CanSend => Hydrated && !Stale && !Loading && !Refreshing && !Busy && !Active && Inbox.Count == 0 && Submission is null &&
+        Revert is null && !NeedsHistoryCheck &&
         Permissions.Count == 0 && Forms.Count == 0 && Model is not null && Agent is not null &&
         Catalog.Models.Any(m => m.Id == Model.Id && m.ProviderId == Model.ProviderId) && Catalog.Agents.Any(a => a.Id == Agent);
-    public string Status => Stopping ? "Stopping… confirming the result" : Busy ? "Sending decision or request…" :
+    public string Status => HistoryBusy ? "Checking history…" : Stopping ? "Stopping… confirming the result" : Busy ? "Sending decision or request…" :
         Stale ? (Hydrated ? "Live state unavailable · last observed: " + (Active ? "Running" : Outcome) : "Live state unavailable — no execution state confirmed") : Permissions.Count + Forms.Count > 0 ? (Active ? "Waiting for you · task active" : "Waiting for you · session inactive") :
         Active ? "Running" : Loading ? "Checking live state…" : Submission is not null ? (DeliveryUncertain ? "Delivery uncertain — do not resend; refresh" : "Accepted / queued") :
         Inbox.Count > 0 ? (Outcome == "Ready" ? "Accepted / queued" : Outcome + " · queued input remains") : Outcome;
@@ -168,6 +173,7 @@ public sealed partial class LiveTaskWorkflow : IDisposable
     }
     public event EventHandler? Changed;
     public event EventHandler<TaskEvent>? SessionMetadataChanged;
+    internal event EventHandler<ProjectLocation>? ReviewInvalidated;
     public IReadOnlyList<SessionTaskState> Sessions => _sessions.Values.ToArray();
     public string? AttentionError { get; private set; }
     public void Restore(IEnumerable<SessionTaskState> sessions)
@@ -378,6 +384,11 @@ public sealed partial class LiveTaskWorkflow : IDisposable
                 }
                 state.Catalog = catalog;
                 ApplySnapshot(state, snapshot, messages);
+                if (state.ReviewInvalidated)
+                {
+                    state.ReviewInvalidated = false;
+                    ReviewInvalidated?.Invoke(this, new(state.Directory, state.ProjectId));
+                }
                 state.Stale = Recovery != WorkspaceRecovery.Current;
                 state.Hydrated = true;
                 return;
@@ -417,7 +428,9 @@ public sealed partial class LiveTaskWorkflow : IDisposable
                 (state.QueueChange is null || Located(state.QueueChange.Input.Id)) && state.ReviewedInputs.All(Located);
             bool historyBridged = state.History.Count == 0 || messages.Any(m => state.History.Any(old => old.Id == m.Id));
             bool terminalChecked = snapshot.Active || !snapshot.Idle.HasValue || messages.Any(m => m.Kind == "idle");
-            if (deliveryChecked && historyBridged && terminalChecked)
+            // A cleared stage keeps its target, which may be older than the task's cached page.
+            bool clearChecked = state.HistoryIntent is not { Operation: HistoryOperation.Clear } clear || messages.Any(m => m.Id == clear.Target);
+            if (deliveryChecked && historyBridged && terminalChecked && clearChecked)
             {
                 break;
             }
@@ -427,6 +440,7 @@ public sealed partial class LiveTaskWorkflow : IDisposable
     }
     private static void ApplySnapshot(SessionTaskState state, TaskSnapshot snapshot, List<HistoryMessage> messages)
     {
+        state.ApplyHistorySnapshot(snapshot.Session, messages);
         state.History = state.History.Where(h => !messages.Any(m => m.Id == h.Id)).Concat(messages.DistinctBy(m => m.Id).Reverse()).ToArray();
         state.Active = snapshot.Active;
         state.Idle = snapshot.Idle;
@@ -539,10 +553,22 @@ public sealed partial class LiveTaskWorkflow : IDisposable
             }
 
             state.Catalog = catalog;
+            // Even a parked prompt commits a staged revert on 2.1.4. Check before any selection writes.
+            if (_api is ISessionHistoryConnection)
+            {
+                TaskSnapshot fresh = await _api.TaskSnapshotAsync(state.Id, _lifetime.Token).ConfigureAwait(true);
+                if (fresh.Session.Id != state.Id || fresh.Session.Directory != state.Directory || fresh.Session.ProjectId != state.ProjectId ||
+                    fresh.Session.Revert is not null || fresh.Active || fresh.Inbox.Count > 0 || fresh.Permissions.Count + fresh.Forms.Count > 0 ||
+                    state.NeedsHistoryCheck || _disposed)
+                {
+                    throw new WorkspaceException(WorkspaceFailure.Protocol, "Session state changed. Review before sending.");
+                }
+            }
             await _api.SelectModelAsync(state.Id, model, state.Variant, _lifetime.Token).ConfigureAwait(true);
             await _api.SelectAgentAsync(state.Id, agent, _lifetime.Token).ConfigureAwait(true);
             TaskSnapshot selected = await _api.TaskSnapshotAsync(state.Id, _lifetime.Token).ConfigureAwait(true);
-            if (selected.Session.Id != state.Id || selected.Session.Directory != state.Directory || selected.Active || selected.Inbox.Count > 0 ||
+            if (selected.Session.Id != state.Id || selected.Session.Directory != state.Directory || selected.Session.ProjectId != state.ProjectId ||
+                selected.Session.Revert is not null || state.NeedsHistoryCheck || selected.Active || selected.Inbox.Count > 0 ||
                 selected.Model?.Id != model.Id || selected.Model.ProviderId != model.ProviderId || selected.Variant != state.Variant || selected.Agent != agent || selected.Permissions.Count + selected.Forms.Count > 0)
             {
                 throw new WorkspaceException(WorkspaceFailure.Protocol, "Selection or execution changed. Refresh before sending.");
@@ -833,6 +859,12 @@ public sealed partial class LiveTaskWorkflow : IDisposable
 
     private static void ApplyEvent(SessionTaskState state, TaskEvent e)
     {
+        if (e.SessionId == state.Id && e.Type.StartsWith("session.revert.", StringComparison.Ordinal))
+        {
+            state.HistoryInvalidated = true;
+            state.ReplaceHistory |= e.Type == "session.revert.committed";
+            state.Preview = null;
+        }
         if (e.SessionId == state.Id && e.Type == "session.execution.started")
         {
             state.Active = true;

@@ -6,7 +6,7 @@
     xmlns:presentation="using:OpenCodeDesktop.Presentation"
     xmlns:views="using:OpenCodeDesktop.Views">
     <Grid>
-        <Pivot x:Name="DetailsPivot" AutomationProperties.Name="Details" SelectionChanged="Details_SelectionChanged">
+        <Pivot x:Name="DetailsPivot" AutomationProperties.Name="Details" SelectionChanged="Details_SelectionChanged" PivotItemLoaded="Details_PivotItemLoaded">
             <PivotItem Header="Info" AutomationProperties.Name="Session information">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Padding="0,4,0,16" Spacing="12">
@@ -41,7 +41,48 @@
                     </StackPanel>
                 </ScrollViewer>
             </PivotItem>
-            <PivotItem Header="Changes" AutomationProperties.Name="Changes"><views:ChangeReviewView x:Name="ReviewContent"/></PivotItem>
+            <PivotItem x:Name="ChangesItem" Header="Changes" AutomationProperties.Name="Changes">
+                <Grid>
+                    <views:ChangeReviewView x:Name="ReviewContent" />
+                    <Grid x:Name="RevertPanel" RowDefinitions="Auto,*,Auto" RowSpacing="8" Visibility="Collapsed">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <Button x:Name="RevertBack" Style="{StaticResource ShellTreeActionButtonStyle}" Click="RevertBack_Click"
+                                    AutomationProperties.Name="Back to comparisons" ToolTipService.ToolTip="Back to comparisons">
+                                <FontIcon Glyph="&#xE72B;" Style="{StaticResource ShellIconTextStyle}" />
+                            </Button>
+                            <TextBlock x:Name="RevertTitle" Grid.Column="1" Style="{StaticResource ShellSubheadingTextStyle}"
+                                       VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level3" />
+                            <Button x:Name="RefreshRevert" Grid.Column="2" Style="{StaticResource ShellTreeActionButtonStyle}" Click="RefreshRevert_Click"
+                                    AutomationProperties.Name="Refresh revert preview" ToolTipService.ToolTip="Refresh preview">
+                                <FontIcon Glyph="{StaticResource ShellIconRefresh}" Style="{StaticResource ShellIconTextStyle}" />
+                            </Button>
+                        </Grid>
+                        <ScrollViewer x:Name="RevertScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                      IsTabStop="True" AutomationProperties.Name="Revert preview">
+                            <StackPanel Padding="5,4,10,5" Spacing="8">
+                                <TextBlock x:Name="RevertEffect" TextWrapping="Wrap" Style="{StaticResource ShellBodyStrongTextStyle}" AutomationProperties.LiveSetting="Polite" />
+                                <TextBlock x:Name="RevertWarning" Style="{StaticResource ShellSecondaryTextStyle}" Foreground="{ThemeResource ShellWarningBrush}"
+                                           TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                <CheckBox x:Name="RestoreFiles" Content="Restore files when staging" Checked="RestoreFiles_Changed" Unchecked="RestoreFiles_Changed" />
+                                <Border Style="{StaticResource ShellDividerStyle}" />
+                                <TextBlock x:Name="RevertTurnCount" Style="{StaticResource ShellBodyStrongTextStyle}" TextWrapping="Wrap" />
+                                <TextBlock x:Name="RevertTurns" Style="{StaticResource ShellSelectableBodyTextStyle}" TextWrapping="Wrap" />
+                                <TextBlock x:Name="RevertBoundary" Style="{StaticResource ShellCaptionTextStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                <TextBlock x:Name="RevertFileCount" Style="{StaticResource ShellBodyStrongTextStyle}" TextWrapping="Wrap" />
+                                <ComboBox x:Name="RevertFiles" HorizontalAlignment="Stretch" AutomationProperties.Name="Affected files"
+                                          SelectionChanged="RevertFiles_SelectionChanged" />
+                                <TextBlock x:Name="RevertPatch" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                            </StackPanel>
+                        </ScrollViewer>
+                        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,4">
+                            <Button x:Name="StageRevert" Grid.ColumnSpan="2" Style="{StaticResource ShellPrimaryButtonStyle}" HorizontalAlignment="Stretch"
+                                    Content="Stage revert" Click="StageRevert_Click" />
+                            <Button x:Name="ClearRevert" Style="{StaticResource ShellSecondaryButtonStyle}" Content="Clear stage" Click="ClearRevert_Click" />
+                            <Button x:Name="CommitRevert" Grid.Column="1" Content="Commit revert…" Click="CommitRevert_Click" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </PivotItem>
         </Pivot>
     </Grid>
 </UserControl>

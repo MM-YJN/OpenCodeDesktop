@@ -162,17 +162,26 @@ public sealed partial class WorkspaceView
                 continue;
             }
 
-            UpdateTreeNode(child, childModel, connected);
             int current = ChildIndexOf(node, child);
-            if (current < 0)
+            if (current == index)
             {
-                node.Children.Insert(Math.Min(index, node.Children.Count), child);
+                UpdateTreeNode(child, childModel, connected);
+                continue;
             }
-            else if (current != index)
+
+            // An updated session can jump to the top after staging. The old TreeViewItem may still
+            // parent its XAML content during removal, so a moved row needs a fresh visual.
+            if (ReferenceEquals(ProjectTree.SelectedNode, child))
+            {
+                ProjectTree.SelectedNode = null;
+                _treeRevealPending = true;
+            }
+            if (current >= 0)
             {
                 node.Children.RemoveAt(current);
-                node.Children.Insert(Math.Min(index, node.Children.Count), child);
             }
+            RemoveTreeNode(child);
+            node.Children.Insert(Math.Min(index, node.Children.Count), CreateTreeNode(childModel));
         }
 
         node.HasUnrealizedChildren = model.Children.Count == 0 && model.HasUnrealizedChildren;

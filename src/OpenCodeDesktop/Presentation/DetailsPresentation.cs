@@ -31,6 +31,10 @@ internal static class DetailsPresentationFactory
 
         fields.Add(new("Project", workspace.Location?.Directory ?? "No project selected"));
         fields.Add(new("Session", workspace.SelectedSessionId ?? "New-session draft"));
+        if (workspace.Selected?.Fork is { } fork)
+        {
+            fields.Add(new("Forked from", fork.SessionId + " · " + fork.Boundary + " " + fork.MessageId));
+        }
         fields.Add(new("Execution", state?.Status ?? "No execution state confirmed"));
         if (state?.Model is { } model)
         {

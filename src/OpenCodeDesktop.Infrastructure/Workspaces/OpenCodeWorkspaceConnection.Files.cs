@@ -39,6 +39,13 @@ public sealed partial class OpenCodeWorkspaceConnection : IProjectFilesConnectio
 
     public Task<ProjectFilePreview> ReadFileAsync(string directory, string path, CancellationToken cancellationToken)
     {
+        return ReadServerFileAsync(directory, path, (bytes, truncated) => DecodePreview(bytes.Span, truncated),
+            truncated => new ProjectFilePreview(FilePreviewKind.Unsupported, "", truncated), cancellationToken);
+    }
+
+    private Task<T> ReadServerFileAsync<T>(string directory, string path, Func<ReadOnlyMemory<byte>, bool, T> read,
+        Func<bool, T> unsupported, CancellationToken cancellationToken)
+    {
         string credential;
         CancellationTokenSource timeout;
         lock (_gate)
@@ -64,7 +71,7 @@ public sealed partial class OpenCodeWorkspaceConnection : IProjectFilesConnectio
                     ContentRangeHeaderValue? range = response.Content.Headers.ContentRange;
                     if (response.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable && range is { Length: 0, HasRange: false })
                     {
-                        return new ProjectFilePreview(FilePreviewKind.Text, "", false);
+                        return read(ReadOnlyMemory<byte>.Empty, false);
                     }
                     if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
                     {
@@ -102,9 +109,9 @@ public sealed partial class OpenCodeWorkspaceConnection : IProjectFilesConnectio
                     if (media is not null && (media.StartsWith("image/", StringComparison.Ordinal) || media.StartsWith("audio/", StringComparison.Ordinal) ||
                         media.StartsWith("video/", StringComparison.Ordinal) || media is "application/pdf" or "application/zip"))
                     {
-                        return new ProjectFilePreview(FilePreviewKind.Unsupported, "", truncated);
+                        return unsupported(truncated);
                     }
-                    return DecodePreview(buffer.GetBuffer().AsSpan(0, count), truncated);
+                    return read(buffer.GetBuffer().AsMemory(0, count), truncated);
                 }
                 catch (OperationCanceledException)
                 {

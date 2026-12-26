@@ -249,6 +249,12 @@ public sealed partial class WorkspaceView : UserControl
     private void TaskMenu_Click(object sender, RoutedEventArgs args)
     {
         MenuFlyout menu = new();
+        if (CurrentTask is not null)
+        {
+            MenuFlyoutItem history = new() { Text = "Fork or revert…", Icon = new FontIcon { Glyph = ShellUi.Glyph("ShellIconHistory") } };
+            history.Click += async (_, _) => await ShowHistoryAsync(null).ConfigureAwait(true);
+            menu.Items.Add(history);
+        }
         MenuFlyoutItem refresh = new() { Text = "Refresh task state", Icon = new FontIcon { Glyph = ShellUi.Glyph("ShellIconRefresh") } };
         refresh.Click += async (_, _) => await RefreshCurrentTaskAsync().ConfigureAwait(true);
         refresh.IsEnabled = _live?.SelectedSessionId is not null;

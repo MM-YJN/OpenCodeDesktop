@@ -26,6 +26,7 @@ public sealed partial class WorkspaceView
         FilesContent.Bind(workspace.Files);
         FilesContent.AddToPrompt = AddFileToPromptAsync;
         DetailsContent.Bind(workspace.Review);
+        DetailsContent.RevertRequested += RevertRequestedAsync;
         DetailsContent.PreviewRequested += ReviewPreviewRequestedAsync;
         workspace.Changed += LiveChanged;
         workspace.SessionMetadataReconciled += SessionMetadataReconciled;
@@ -46,6 +47,7 @@ public sealed partial class WorkspaceView
         _live?.UserNavigation -= ProjectSessionNavigationRequested;
         FilesContent.Unbind();
         DetailsContent.PreviewRequested -= ReviewPreviewRequestedAsync;
+        DetailsContent.RevertRequested -= RevertRequestedAsync;
         DetailsContent.Unbind();
         _live?.UserNavigation -= TreeNavigationRequested;
         _live = null;
@@ -79,6 +81,7 @@ public sealed partial class WorkspaceView
 
         var presentation = LiveWorkspacePresentation.From(live);
         ProjectWorkspaceTabs(live);
+        UpdateHistoryDialog();
         if (_editingInput is { } editing && !OwnsQueue(editing))
         {
             QueueEditor.Hide();
@@ -100,12 +103,14 @@ public sealed partial class WorkspaceView
             RenderLiveHistory(live, presentation);
             RenderLiveComposer(live, presentation.DraftOwner);
             RenderTaskControls();
+            RenderHistoryActions(live);
             RenderQueue();
             live.Review.Open(live.Location, live.SelectedSessionId);
             IReadOnlyList<HistoryMessage> reviewHistory = CurrentTask is { Hydrated: true } task
                 ? live.History.Where(item => !task.Conversation.Any(message => message.Id == item.Id)).Concat(task.Conversation).ToArray()
                 : live.History;
             DetailsContent.UpdateReview(reviewHistory);
+            DetailsContent.RenderRevert(CurrentTask, CurrentTask is { } current ? live.HistoryBlock(current, true) : null);
             DetailsContent.Update(DetailsPresentationFactory.From(live, CurrentTask));
         }
         UpdateConversationLoading(live);
@@ -192,7 +197,7 @@ public sealed partial class WorkspaceView
 
         UpdateComposerHintVisibility(DetailsLayout.ActualHeight);
         SendButton.IsEnabled = composer.CanSend;
-        bool showStop = CurrentTask is { Active: true } or { Busy: true } or { Stopping: true };
+        bool showStop = CurrentTask is { Active: true } or { Busy: true, HistoryBusy: false } or { Stopping: true };
         Visibility stopVisibility = showStop ? Visibility.Visible : Visibility.Collapsed;
         if (StopButton.Visibility != stopVisibility)
         {

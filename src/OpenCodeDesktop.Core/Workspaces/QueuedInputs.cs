@@ -40,7 +40,7 @@ public sealed partial class SessionTaskState
             QueueFeedback = null;
         }
     }
-    public bool CanManageQueue => Hydrated && !Stale && !Loading && !Refreshing && !Busy && QueueChange is null;
+    public bool CanManageQueue => Hydrated && !Stale && !Loading && !Refreshing && !Busy && QueueChange is null && !NeedsHistoryCheck;
 
     public InputDelivery? EditedDelivery(string inputId) => QueueEdits.TryGetValue(inputId, out InputDelivery edit) ? edit : null;
 
@@ -118,7 +118,7 @@ public sealed partial class LiveTaskWorkflow
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(input);
-        if (!CanChangeInput(state, input) || delivery is not (InputDelivery.Queue or InputDelivery.Steer))
+        if (!CanChangeInput(state, input) || state.Revert is not null || delivery is not (InputDelivery.Queue or InputDelivery.Steer))
         {
             return;
         }
@@ -138,7 +138,7 @@ public sealed partial class LiveTaskWorkflow
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(input);
-        return state.EditedDelivery(input.Id) is { } delivery && delivery != input.Delivery
+        return state.Revert is null && state.EditedDelivery(input.Id) is { } delivery && delivery != input.Delivery
             ? ChangeInputAsync(state, input, delivery) : Task.CompletedTask;
     }
 
@@ -169,7 +169,7 @@ public sealed partial class LiveTaskWorkflow
             }
             if (state.Stale || state.Revision != revision || latest.Session.Id != state.Id ||
                 latest.Session.ProjectId != state.ProjectId || latest.Session.Directory != state.Directory ||
-                !input.Matches(latest.Inbox.SingleOrDefault(i => i.Id == input.Id)))
+                delivery.HasValue && latest.Session.Revert is not null || !input.Matches(latest.Inbox.SingleOrDefault(i => i.Id == input.Id)))
             {
                 state.QueueFeedback = "Session changed. Review the queue.";
             }

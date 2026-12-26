@@ -52,7 +52,12 @@ public sealed partial class WorkspaceView
 
         if (_editingInput is { } row && OwnsQueue(row))
         {
-            QueueMode.IsEnabled = SaveQueue.IsEnabled = row.Owner.CanManageQueue;
+            bool enabled = row.Owner.CanManageQueue && row.Owner.Revert is null;
+            if (QueueMode.IsEnabled != enabled)
+            {
+                QueueMode.IsEnabled = SaveQueue.IsEnabled = enabled;
+                UpdateQueueGuidance(row);
+            }
         }
 
         // A live delta or a refresh must not recycle a focused row when its displayed content is unchanged.
@@ -82,7 +87,7 @@ public sealed partial class WorkspaceView
         QueueFiles.Visibility = row.HasFiles ? Visibility.Visible : Visibility.Collapsed;
         QueueFiles.Text = string.Join(", ", row.Input.FileNames);
         QueueActions.Visibility = row.Supported ? Visibility.Visible : Visibility.Collapsed;
-        QueueMode.IsEnabled = SaveQueue.IsEnabled = row.Owner.CanManageQueue;
+        QueueMode.IsEnabled = SaveQueue.IsEnabled = row.Owner.CanManageQueue && row.Owner.Revert is null;
         QueueMode.SelectedIndex = (row.Owner.EditedDelivery(row.Input.Id) ?? row.Input.Delivery) == InputDelivery.Steer ? 1 : 0;
         _editingInput = row;
         row.Owner.ReviewInput(row.Input);
@@ -92,7 +97,7 @@ public sealed partial class WorkspaceView
 
     private void QueueEditor_Opened(object? sender, object args)
     {
-        if (_editingInput is { Supported: true })
+        if (_editingInput is { Supported: true } && QueueMode.IsEnabled)
         {
             QueueMode.Focus(FocusState.Programmatic);
         }
@@ -119,6 +124,7 @@ public sealed partial class WorkspaceView
         bool steer = row.Owner.EditedDelivery(row.Input.Id) == InputDelivery.Steer;
         SaveQueue.Content = steer ? "Steer now" : "Save";
         QueueGuidance.Text = !row.Supported ? "Unsupported input. Refresh to check again." :
+            row.Owner.Revert is not null ? "Revert staged. Only cancellation is available." :
             steer ? "May start execution immediately." : "";
         QueueGuidance.Visibility = QueueGuidance.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         ShellUi.Announce(QueueGuidance);

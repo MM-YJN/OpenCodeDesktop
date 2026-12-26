@@ -158,6 +158,26 @@ public sealed class LiveTaskIntegrationTests
                 Assert.Empty(state.Inbox);
                 Assert.DoesNotContain(state.Conversation, m => m.Id == parkedId);
                 Assert.Single(state.Conversation, m => m.Id == inputId);
+
+                // Exercise the pinned protocol on a disposable child. The source is never reverted.
+                WorkspaceSession copy = await api.ForkAsync(session.Id, null, token);
+                Assert.Equal(session.Id, copy.Fork!.SessionId);
+                Assert.Equal("through", copy.Fork.Boundary);
+                Assert.Equal(copy.Fork, (await api.SessionAsync(copy.Id, token)).Fork);
+                HistoryMessage target = (await api.HistoryAsync(copy.Id, null, token)).Data.First(m => m.Kind == "user");
+                Assert.NotEqual(inputId, target.Id);
+                SessionRevert staged = await api.StageRevertAsync(copy.Id, target.Id, false, token);
+                Assert.True(staged.Supported);
+                Assert.Empty(staged.Files);
+                Assert.Equal(target.Id, (await api.TaskSnapshotAsync(copy.Id, token)).Session.Revert!.MessageId);
+                await api.ClearRevertAsync(copy.Id, token);
+                Assert.Null((await api.SessionAsync(copy.Id, token)).Revert);
+                Assert.Contains((await api.HistoryAsync(copy.Id, null, token)).Data, m => m.Id == target.Id);
+                await api.StageRevertAsync(copy.Id, target.Id, false, token);
+                await api.CommitRevertAsync(copy.Id, token);
+                Assert.Null((await api.SessionAsync(copy.Id, token)).Revert);
+                Assert.DoesNotContain((await api.HistoryAsync(copy.Id, null, token)).Data, m => m.Id == target.Id);
+                Assert.Contains((await api.HistoryAsync(session.Id, null, token)).Data, m => m.Id == inputId);
             }
             finally
             {

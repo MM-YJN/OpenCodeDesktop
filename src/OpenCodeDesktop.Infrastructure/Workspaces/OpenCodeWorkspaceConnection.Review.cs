@@ -63,21 +63,35 @@ public sealed partial class OpenCodeWorkspaceConnection : IChangeReviewConnectio
         {
             if (comparison.Mode != ReviewMode.Turns) { ValidateReviewLocation(root, location.Directory); }
             JsonElement data = root.GetProperty("data");
-            List<ReviewFile> files = [];
-            foreach (JsonElement value in data.EnumerateArray().Take(ReviewLimits.Files))
-            {
-                string status = Required(value, "status");
-                if (status is not ("added" or "deleted" or "modified")) { throw Protocol(); }
-                string patch = Required(value, "patch", allowEmpty: true);
-                int length = Math.Min(patch.Length, ReviewLimits.PatchCharacters);
-                if (length > 0 && char.IsHighSurrogate(patch[length - 1])) { length--; }
-                int additions = value.GetProperty("additions").GetInt32();
-                int deletions = value.GetProperty("deletions").GetInt32();
-                if (additions < 0 || deletions < 0) { throw Protocol(); }
-                files.Add(new(Required(value, "file"), status, additions, deletions, patch[..length], length < patch.Length));
-            }
-            return new ReviewResult(basis, files, data.GetArrayLength() > ReviewLimits.Files);
+            return ReviewFiles(data, basis);
         }, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static ReviewResult ReviewFiles(JsonElement data, string basis)
+    {
+        List<ReviewFile> files = [];
+        foreach (JsonElement value in data.EnumerateArray().Take(ReviewLimits.Files))
+        {
+            string status = Required(value, "status");
+            if (status is not ("added" or "deleted" or "modified"))
+            {
+                throw Protocol();
+            }
+            string patch = Required(value, "patch", allowEmpty: true);
+            int length = Math.Min(patch.Length, ReviewLimits.PatchCharacters);
+            if (length > 0 && char.IsHighSurrogate(patch[length - 1]))
+            {
+                length--;
+            }
+            int additions = value.GetProperty("additions").GetInt32();
+            int deletions = value.GetProperty("deletions").GetInt32();
+            if (additions < 0 || deletions < 0)
+            {
+                throw Protocol();
+            }
+            files.Add(new(Required(value, "file"), status, additions, deletions, patch[..length], length < patch.Length));
+        }
+        return new ReviewResult(basis, files, data.GetArrayLength() > ReviewLimits.Files);
     }
 
     private static void ValidateReviewLocation(JsonElement root, string directory)

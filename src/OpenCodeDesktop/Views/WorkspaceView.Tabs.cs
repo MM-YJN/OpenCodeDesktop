@@ -334,6 +334,7 @@ public sealed partial class WorkspaceView
         }
         SaveWorkspacePosition();
         _sessionNavigationPending = false;
+        live.LeaveConversation();
         live.Review.Suspend();
         _tabNavigation = false;
         long generation = ++_tabGeneration;
@@ -482,6 +483,7 @@ public sealed partial class WorkspaceView
         if (active)
         {
             SaveWorkspacePosition();
+            _live?.LeaveConversation();
             _live?.Files.Suspend();
             _tabGeneration++;
             _tabNavigation = false;

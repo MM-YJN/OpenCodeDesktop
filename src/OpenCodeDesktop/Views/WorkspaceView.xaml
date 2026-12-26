@@ -185,7 +185,7 @@
                                             <TextBlock x:Name="DetailsLabel" Text="Details" />
                                         </StackPanel>
                                     </Button>
-                                    <Button x:Name="TaskMenuButton" Style="{StaticResource ShellIconButtonStyle}" Click="TaskMenu_Click" AutomationProperties.Name="Task diagnostics" ToolTipService.ToolTip="Task and session actions">
+                                    <Button x:Name="TaskMenuButton" Style="{StaticResource ShellIconButtonStyle}" Click="TaskMenu_Click" AutomationProperties.Name="Task and session actions" ToolTipService.ToolTip="Task and session actions">
                                         <FontIcon Glyph="&#xE712;" Style="{StaticResource ShellIconTextStyle}" />
                                     </Button>
                                 </StackPanel>
@@ -193,6 +193,14 @@
                                            TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" IsTextSelectionEnabled="True"/>
                             </Grid>
                             <StackPanel x:Name="StatusBanners" Spacing="8">
+                                <Grid x:Name="HistoryBanner" Visibility="Collapsed" ColumnSpacing="6">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="HistoryStatus" Style="{StaticResource ShellSecondaryTextStyle}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                                    <Button x:Name="ReviewStage" Grid.Column="1" Content="Review" Style="{StaticResource ShellQuietButtonStyle}" Click="ReviewStage_ClickAsync" />
+                                    <Button x:Name="DismissHistory" Grid.Column="2" Style="{StaticResource ShellTreeActionButtonStyle}" Click="DismissHistory_Click" AutomationProperties.Name="Dismiss history notice" ToolTipService.ToolTip="Dismiss">
+                                        <FontIcon Glyph="&#xE711;" Style="{StaticResource ShellIconTextStyle}" FontSize="12" />
+                                    </Button>
+                                </Grid>
                                 <Border x:Name="RecoveryBanner" Visibility="Collapsed" Style="{StaticResource ShellBannerStyle}" Background="{ThemeResource ShellWarningSurfaceBrush}" BorderBrush="{ThemeResource ShellWarningBrush}">
                                     <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

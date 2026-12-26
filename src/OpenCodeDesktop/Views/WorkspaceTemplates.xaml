@@ -43,12 +43,39 @@
             </StackPanel>
         </Border>
     </DataTemplate>
+    <DataTemplate x:Key="HistoryDialogTemplate">
+        <ContentDialog Title="Fork or revert" PrimaryButtonText="Fork" SecondaryButtonText="Review revert" CloseButtonText="Cancel" DefaultButton="None">
+            <StackPanel Spacing="8">
+                <ComboBox x:Name="Boundary" Header="History boundary" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="History boundary" AutomationProperties.AutomationId="HistoryBoundary" />
+                <TextBlock x:Name="ForkEffect" Style="{StaticResource ShellSecondaryTextStyle}" TextWrapping="Wrap" />
+                <TextBlock x:Name="RevertEffect" Style="{StaticResource ShellSecondaryTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                <TextBlock x:Name="BoundaryId" Style="{StaticResource ShellCaptionTextStyle}" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+            </StackPanel>
+        </ContentDialog>
+    </DataTemplate>
+    <DataTemplate x:Key="CommitRevertDialogTemplate">
+        <ContentDialog Title="Permanently remove these turns?" PrimaryButtonText="Commit revert" CloseButtonText="Cancel" DefaultButton="Close">
+            <StackPanel Spacing="8">
+                <TextBlock x:Name="CommitTarget" Style="{StaticResource ShellBodyStrongTextStyle}" TextWrapping="Wrap" />
+                <TextBlock x:Name="CommitSummary" Style="{StaticResource ShellSecondaryTextStyle}" TextWrapping="Wrap" />
+                <TextBlock Text="This cannot be undone." Style="{StaticResource ShellBodyStrongTextStyle}" TextWrapping="Wrap" />
+            </StackPanel>
+        </ContentDialog>
+    </DataTemplate>
     <DataTemplate x:Key="UserEntryTemplate">
         <StackPanel HorizontalAlignment="Right" MaxWidth="620" Spacing="4">
-            <Border Background="{ThemeResource ShellAccentSurfaceBrush}" BorderBrush="{ThemeResource ShellDividerBrush}"
-                    BorderThickness="{StaticResource ShellHairlineThickness}" CornerRadius="{StaticResource ShellCornerRadiusLarge}" Padding="14,10">
-                <StackPanel x:Name="Segments" Spacing="6" />
-            </Border>
+            <Grid ColumnSpacing="4">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Button x:Name="MessageHistory" Style="{StaticResource ShellTreeActionButtonStyle}" Visibility="Collapsed"
+                        VerticalAlignment="Center" ToolTipService.ToolTip="Fork or revert from here" AutomationProperties.Name="Fork or revert from here">
+                    <FontIcon Glyph="{StaticResource ShellIconMore}" Style="{StaticResource ShellIconTextStyle}" />
+                </Button>
+                <Border Grid.Column="1" Background="{ThemeResource ShellAccentSurfaceBrush}" BorderBrush="{ThemeResource ShellDividerBrush}"
+                        BorderThickness="{StaticResource ShellHairlineThickness}" CornerRadius="{StaticResource ShellCornerRadiusLarge}" Padding="14,10">
+                    <StackPanel x:Name="Segments" Spacing="6" />
+                </Border>
+            </Grid>
             <TextBlock x:Name="Caption" Style="{StaticResource ShellCaptionTextStyle}" HorizontalAlignment="Right" TextWrapping="Wrap" Visibility="Collapsed" />
         </StackPanel>
     </DataTemplate>

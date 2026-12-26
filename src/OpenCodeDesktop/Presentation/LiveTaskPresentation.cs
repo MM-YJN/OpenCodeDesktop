@@ -14,7 +14,7 @@ internal sealed record LiveTaskPresentation(string Status, string Error, string 
         state is { Loading: false, Refreshing: false, Busy: false } && workflow?.Recovery is null or WorkspaceRecovery.Current or WorkspaceRecovery.RetryRequired,
         state?.CanSend == true && (!string.IsNullOrWhiteSpace(draft) || attachments > 0),
         state is { Active: true, Busy: false, Stale: false },
-        state is { Busy: false, Active: false, Loading: false, Stale: false, Submission: null },
+        state is { Busy: false, Active: false, Loading: false, Stale: false, Submission: null, Revert: null, NeedsHistoryCheck: false },
         workflow?.RecoveryStatus ?? "",
         workflow is { Recovery: not WorkspaceRecovery.Current },
         workflow?.CanRetryRecovery == true);

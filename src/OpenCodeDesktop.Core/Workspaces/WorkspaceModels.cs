@@ -17,6 +17,8 @@ public sealed record WorkspaceProject(
 public sealed record WorkspaceSession(string Id, string Directory, string ProjectId, string Title)
 {
     public bool Archived { get; init; }
+    public SessionFork? Fork { get; init; }
+    public SessionRevert? Revert { get; init; }
 }
 public enum HistoryFailureOutcome { Failed, Interrupted }
 public enum HistoryPartKind { Text, Reasoning, Tool, Error }

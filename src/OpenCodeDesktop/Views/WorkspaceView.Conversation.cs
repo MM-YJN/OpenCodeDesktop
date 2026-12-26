@@ -371,6 +371,12 @@ public sealed partial class WorkspaceView
     private FrameworkElement BuildUserEntry(ConversationEntry entry)
     {
         StackPanel layout = WorkspaceTemplate<StackPanel>("UserEntryTemplate");
+        if (entry.Caption is null)
+        {
+            Button history = ShellUi.Part<Button>(layout, "MessageHistory");
+            history.Visibility = Visibility.Visible;
+            history.Click += async (_, _) => await ShowHistoryAsync(entry.Key).ConfigureAwait(true);
+        }
         AddSegments(ShellUi.Part<StackPanel>(layout, "Segments"), entry, ShellUi.Brush("ShellTextPrimaryBrush"));
         if (entry.Caption is { } caption)
         {

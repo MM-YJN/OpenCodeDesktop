@@ -41,7 +41,7 @@ public sealed partial class OpenCodeWorkspaceConnection(HttpClient client, Serve
         root => Session(root.GetProperty("data")), cancellationToken);
 
     public Task<WorkspaceSession> SessionAsync(string id, CancellationToken cancellationToken) => RequestAsync(
-        HttpMethod.Get, "/api/session/" + Escape(id), null, 1048576, root => Session(root.GetProperty("data")), cancellationToken);
+        HttpMethod.Get, "/api/session/" + Escape(id), null, ReviewLimits.ResponseBytes, root => Session(root.GetProperty("data")), cancellationToken);
 
     public Task<WorkspacePage<HistoryMessage>> HistoryAsync(string id, string? cursor, CancellationToken cancellationToken) => RequestAsync(
         HttpMethod.Get, "/api/session/" + Escape(id) + "/message?" + PageQuery(cursor).TrimStart('&'), null, 8388608,
@@ -152,7 +152,11 @@ public sealed partial class OpenCodeWorkspaceConnection(HttpClient client, Serve
 
     private static WorkspaceSession Session(JsonElement value) => new(Required(value, "id"), Required(value.GetProperty("location"), "directory"),
         Required(value, "projectID"), Optional(value, "title") is { Length: > 0 } title ? title : "Untitled session")
-        { Archived = value.TryGetProperty("time", out JsonElement time) && time.TryGetProperty("archived", out JsonElement archived) && archived.ValueKind == JsonValueKind.Number };
+    {
+        Archived = value.TryGetProperty("time", out JsonElement time) && time.TryGetProperty("archived", out JsonElement archived) && archived.ValueKind == JsonValueKind.Number,
+        Fork = value.TryGetProperty("fork", out JsonElement fork) && fork.ValueKind != JsonValueKind.Null ? ReadFork(fork) : null,
+        Revert = value.TryGetProperty("revert", out JsonElement stage) && stage.ValueKind != JsonValueKind.Null ? ReadRevert(stage) : null,
+    };
 
     private static WorkspacePage<T> Page<T>(JsonElement root, Func<JsonElement, T> map)
     {

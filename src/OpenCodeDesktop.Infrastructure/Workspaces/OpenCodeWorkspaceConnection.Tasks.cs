@@ -39,7 +39,7 @@ public sealed partial class OpenCodeWorkspaceConnection : ITaskConnection
 
     public async Task<TaskSnapshot> TaskSnapshotAsync(string id, CancellationToken cancellationToken)
     {
-        (WorkspaceSession Session, string? Outcome, double? Idle, TaskModel? Model, string? Agent, string? Variant) metadata = await RequestAsync(HttpMethod.Get, Path(id), null, 1048576, root =>
+        (WorkspaceSession Session, string? Outcome, double? Idle, TaskModel? Model, string? Agent, string? Variant) metadata = await RequestAsync(HttpMethod.Get, Path(id), null, ReviewLimits.ResponseBytes, root =>
         {
             JsonElement s = root.GetProperty("data");
             TaskModel? model = s.TryGetProperty("model", out JsonElement m) ? new(Required(m, "id"), Required(m, "providerID"), Required(m, "id")) : null;

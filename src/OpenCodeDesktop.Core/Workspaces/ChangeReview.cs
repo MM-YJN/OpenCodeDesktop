@@ -74,6 +74,24 @@ public sealed class ChangeReviewWorkspace : IDisposable
         return state;
     }
 
+    internal void Invalidate(ProjectLocation location)
+    {
+        foreach (ChangeReviewState state in _states.Values.Where(s => s.ConnectionId == _connectionId && s.Location == location))
+        {
+            if (Current == state)
+            {
+                Suspend();
+            }
+            state.Result = null;
+            state.Error = null;
+            state.SelectedPath = null;
+        }
+        if (Current?.Location == location)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     public void Suspend()
     {
         _generation++;

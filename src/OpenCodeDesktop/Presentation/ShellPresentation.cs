@@ -163,8 +163,11 @@ internal static class ShellPresentation
             : "Ctrl+Enter to send. A session is created on the server when you send."
         : state is null ? "Create or select a session to run a task."
         : state.Inbox.Count > 0 && !state.Stale ? "" : state.Loading ? "Checking live state…"
+        : state.HistoryBusy ? "Checking history…"
         : state.Busy ? "Working. You can interrupt when the server supports it."
         : state.Stale ? "Live state is unavailable. Recover before sending."
+        : state.NeedsHistoryCheck ? "Check history before sending."
+        : state.Revert is not null ? "Clear or commit the revert before sending."
         : state.Catalog.Models.Count == 0 || state.Catalog.Agents.Count == 0 ? "A usable model and agent are required."
         : SendShortcutHint;
 

@@ -142,6 +142,7 @@ public sealed partial class LiveWorkspace : IDisposable
         Tasks = _connections.Context is ITaskConnection tasks ? new LiveTaskWorkflow(_connections.Context, tasks, _recoveryScheduler) : null;
         Tasks?.Changed += TaskChanged;
         Tasks?.SessionMetadataChanged += SessionMetadataChangedAsync;
+        Tasks?.ReviewInvalidated += (_, location) => Review.Invalidate(location);
 
         CancelLoad();
         CancelProjectSessionLoads();
@@ -917,6 +918,7 @@ public sealed partial class LiveWorkspace : IDisposable
     private void CancelLoad()
     {
         _generation++;
+        LeaveConversation();
         _load?.Cancel();
         _load = null;
         IsLoading = false;
@@ -924,6 +926,14 @@ public sealed partial class LiveWorkspace : IDisposable
     }
     private void TaskChanged(object? sender, EventArgs args)
     {
+        if (HistoryLoaded && _project is { SelectedId: { } selected } current &&
+            Tasks?.Find(selected) is { HistoryReset: true, Stale: false } refreshed)
+        {
+            History = refreshed.History;
+            current.HistoryCursor = refreshed.HistoryCursor;
+            current.HistoryCursors.Clear();
+            refreshed.HistoryReset = false;
+        }
         ConsumeAdmittedDrafts();
         if (!IsLoading && !HistoryLoaded && Error is not null && _project is { SelectedId: { } id, Uncertain: false } project &&
             Tasks is { Recovery: WorkspaceRecovery.Current } tasks && tasks.Find(id) is { Hydrated: true, Stale: false } state)

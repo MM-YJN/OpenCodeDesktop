@@ -1,5 +1,11 @@
 # OpenCode connection contract provenance
 
+## Session forks and staged revert (WI-021)
+
+Verified on 2026-12-26 with the pinned Windows x64 2.1.4 executable below. The [history snapshot](opencode-2.1.4-history.openapi.json) retains all four runtime paths and their 27 transitive schemas. The [verifier](../verify-session-history.ps1) compares that slice structurally, creates a disposable Git repository and runs a [loopback-only provider](../review-provider-fixture.mjs). The [sanitized evidence](opencode-2.1.4-history-evidence.json) includes 56 assertions, 50 server/file snapshots and four event types. Opaque session/message IDs, patches and Git snapshots all belong to synthetic histories. No user workspace or credential is included.
+
+Fork accepts an exclusive `before` boundary or an empty object for the complete conversation. The child carries `fork.sessionID` and `fork.boundary`, has new message IDs, and shares its source directory. The stage endpoint defaults to immediate file restoration. Explicit `files: false` on a fresh stage preserves files. Stage identity, snapshot and changed files survive restart in session metadata. Clear can replace edits to restored files. Commit drops the suffix, including queued inputs, and preserves the then-current working files. Sending even a parked prompt can implicitly commit. See [WI-021](../../work-items/WI-021-fork-revert-session-history.md) for the supported subset, recovery and remaining limitations.
+
 ## Queued inputs (WI-020)
 
 Verified on 2026-12-26 against the hash-checked Windows x64 CLI 2.1.4 below. The [inbox slice](opencode-2.1.4-inbox.openapi.json) retains both inbox paths and all 28 referenced schemas. The [verifier](../verify-inbox.ps1) compares the running server's slice structurally, parks prompts with the deterministic loopback provider and checks the authoritative queue, history and execution. [Sanitized evidence](opencode-2.1.4-inbox-evidence.json) covers 34 cases and 12 enqueue, delivery-change, cancellation and delivery events.

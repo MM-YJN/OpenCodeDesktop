@@ -44,9 +44,22 @@ public sealed partial class LiveWorkspace
     public bool CanArchiveSession(string directory, string id) => CanOrganizeSession(directory, id) &&
         _connections.Context is ITaskConnection && Tasks is { Recovery: WorkspaceRecovery.Current, AttentionError: null } && SafeToArchive(Tasks.Find(id));
 
-    private static bool SafeToArchive(SessionTaskState? state) => state is null ||
-        state is { Active: false, Busy: false, Loading: false, Refreshing: false, Stopping: false, Stale: false, DeliveryUncertain: false, Submission: null,
-            Inbox.Count: 0, Permissions.Count: 0, Forms.Count: 0 };
+    private static bool SafeToArchive(SessionTaskState? state) => state is null or
+    {
+        Active: false,
+        Busy: false,
+        Loading: false,
+        Refreshing: false,
+        Stopping: false,
+        Stale: false,
+        DeliveryUncertain: false,
+        Submission: null,
+        Inbox.Count: 0,
+        Permissions.Count: 0,
+        Forms.Count: 0,
+        Revert: null,
+        NeedsHistoryCheck: false
+    };
 
     public Task RenameSessionAsync(string directory, string id, string title)
     {
@@ -82,7 +95,7 @@ public sealed partial class LiveWorkspace
             {
                 TaskSnapshot snapshot = await ((ITaskConnection)context).TaskSnapshotAsync(id, timeout.Token).ConfigureAwait(true);
                 ValidateSessionIdentity(project, id, snapshot.Session);
-                if (snapshot.Active || snapshot.Inbox.Count + snapshot.Forms.Count + snapshot.Permissions.Count > 0 || !SafeToArchive(Tasks?.Find(id)))
+                if (snapshot.Session.Revert is not null || snapshot.Active || snapshot.Inbox.Count + snapshot.Forms.Count + snapshot.Permissions.Count > 0 || !SafeToArchive(Tasks?.Find(id)))
                 {
                     throw new WorkspaceException(WorkspaceFailure.Protocol, "Session is running, waiting, or has unresolved delivery. Refresh its live state before archiving.");
                 }

@@ -1,0 +1,2081 @@
+{
+  "version": "2.1.4",
+  "executableSha256": "B12B0613E9B4A491E5B12D90A5E9BBAE6D261FE9688C82BF73125A036963D399",
+  "assertions": {
+    "known snapshot range": true,
+    "copy model-switched": true,
+    "copy agent-switched": true,
+    "copy user": true,
+    "copy assistant": true,
+    "copy idle": true,
+    "copy full": true,
+    "copy repeat": true,
+    "distinct forks, intact source": true,
+    "parkedStage identity": true,
+    "cancellation does not commit": true,
+    "clearParkedStage no stage": true,
+    "stageHistoryOnly identity": true,
+    "history stage includes no file writes": true,
+    "clearHistoryOnly no stage": true,
+    "clear keeps turns and records idle": true,
+    "repeatClear no stage": true,
+    "historyOnlyBeforeEdit identity": true,
+    "clearHistoryAfterEdit no stage": true,
+    "clearing a history-only stage preserves later edits": true,
+    "default stage immediately changes files": true,
+    "repeatStage identity": true,
+    "moveStage identity": true,
+    "repeat and move use the original snapshot": true,
+    "clearMoved no stage": true,
+    "clear restores original": true,
+    "beforeSwitchingMode identity": true,
+    "changeToHistoryOnly identity": true,
+    "switching to history only can rewrite files": true,
+    "clearSwitched no stage": true,
+    "rawStage.assistant identity": true,
+    "rawClear.assistant no stage": true,
+    "rawStage.idle identity": true,
+    "rawClear.idle no stage": true,
+    "rawStage.model-switched identity": true,
+    "rawClear.model-switched no stage": true,
+    "dirtyStage identity": true,
+    "stage overwrites an edited target": true,
+    "dirtyClear no stage": true,
+    "clear overwrites new target edits only": true,
+    "clean repository": true,
+    "cleanStage identity": true,
+    "clean first turn restores baseline": true,
+    "cleanClear no stage": true,
+    "beforeRestart identity": true,
+    "durable identity and patch": true,
+    "commit drops target and suffix without writing files": true,
+    "commit without stage is a no-op": true,
+    "queuedStage identity": true,
+    "commit also removes queued input": true,
+    "implicitStage identity": true,
+    "even parked submission commits": true,
+    "received session.forked": true,
+    "received session.revert.staged": true,
+    "received session.revert.cleared": true,
+    "received session.revert.committed": true
+  },
+  "cases": {
+    "create": 200,
+    "allowWrite": 204,
+    "selectModel": 204,
+    "selectAgent": 204,
+    "prompt1": 200,
+    "wait1": 204,
+    "prompt2": 200,
+    "wait2": 204,
+    "prompt3": 200,
+    "wait3": 204,
+    "original.metadata": 200,
+    "original.history": 200,
+    "original.inbox": 200,
+    "boundaries": 200,
+    "recordedTypes": [
+      "model-switched",
+      "agent-switched",
+      "user",
+      "assistant",
+      "assistant",
+      "idle",
+      "user",
+      "assistant",
+      "assistant",
+      "idle",
+      "user",
+      "assistant",
+      "assistant",
+      "idle"
+    ],
+    "turnRange": 200,
+    "range": [
+      {
+        "file": "modified.txt",
+        "patch": "diff --git a/modified.txt b/modified.txt\nindex df6c0c8..466244f 100644\n--- a/modified.txt\n+++ b/modified.txt\n@@ -1 +1 @@\n-controlled turn 1\n+controlled turn 3\n",
+        "additions": 1,
+        "deletions": 1,
+        "status": "modified"
+      }
+    ],
+    "missingFork": 404,
+    "missingStage": 404,
+    "missingOwner": 404,
+    "invalidStage": 400,
+    "queueBeforeFork": 200,
+    "fork.model-switched": 200,
+    "fork.model-switched.metadata": 200,
+    "fork.model-switched.history": 200,
+    "fork.model-switched.inbox": 200,
+    "fork.model-switched.content": 200,
+    "fork.agent-switched": 200,
+    "fork.agent-switched.metadata": 200,
+    "fork.agent-switched.history": 200,
+    "fork.agent-switched.inbox": 200,
+    "fork.agent-switched.content": 200,
+    "fork.user": 200,
+    "fork.user.metadata": 200,
+    "fork.user.history": 200,
+    "fork.user.inbox": 200,
+    "fork.user.content": 200,
+    "fork.assistant": 200,
+    "fork.assistant.metadata": 200,
+    "fork.assistant.history": 200,
+    "fork.assistant.inbox": 200,
+    "fork.assistant.content": 200,
+    "fork.idle": 200,
+    "fork.idle.metadata": 200,
+    "fork.idle.history": 200,
+    "fork.idle.inbox": 200,
+    "fork.idle.content": 200,
+    "fork.full": 200,
+    "fork.full.metadata": 200,
+    "fork.full.history": 200,
+    "fork.full.inbox": 200,
+    "fork.full.content": 200,
+    "fork.repeat": 200,
+    "fork.repeat.metadata": 200,
+    "fork.repeat.history": 200,
+    "fork.repeat.inbox": 200,
+    "fork.repeat.content": 200,
+    "sourceAfterFork.metadata": 200,
+    "sourceAfterFork.history": 200,
+    "sourceAfterFork.inbox": 200,
+    "parkedStage": 200,
+    "parkedStage.metadata": 200,
+    "parkedStage.history": 200,
+    "parkedStage.inbox": 200,
+    "unpark": 204,
+    "unpark.metadata": 200,
+    "unpark.history": 200,
+    "unpark.inbox": 200,
+    "clearParkedStage": 204,
+    "clearParkedStage.metadata": 200,
+    "clearParkedStage.history": 200,
+    "clearParkedStage.inbox": 200,
+    "beforeHistoryOnly.metadata": 200,
+    "beforeHistoryOnly.history": 200,
+    "beforeHistoryOnly.inbox": 200,
+    "stageHistoryOnly": 200,
+    "stageHistoryOnly.metadata": 200,
+    "stageHistoryOnly.history": 200,
+    "stageHistoryOnly.inbox": 200,
+    "clearHistoryOnly": 204,
+    "clearHistoryOnly.metadata": 200,
+    "clearHistoryOnly.history": 200,
+    "clearHistoryOnly.inbox": 200,
+    "repeatClear": 204,
+    "repeatClear.metadata": 200,
+    "repeatClear.history": 200,
+    "repeatClear.inbox": 200,
+    "historyOnlyBeforeEdit": 200,
+    "historyOnlyBeforeEdit.metadata": 200,
+    "historyOnlyBeforeEdit.history": 200,
+    "historyOnlyBeforeEdit.inbox": 200,
+    "editDuringHistoryOnly.metadata": 200,
+    "editDuringHistoryOnly.history": 200,
+    "editDuringHistoryOnly.inbox": 200,
+    "clearHistoryAfterEdit": 204,
+    "clearHistoryAfterEdit.metadata": 200,
+    "clearHistoryAfterEdit.history": 200,
+    "clearHistoryAfterEdit.inbox": 200,
+    "defaultStage": 200,
+    "defaultStage.metadata": 200,
+    "defaultStage.history": 200,
+    "defaultStage.inbox": 200,
+    "repeatStage": 200,
+    "repeatStage.metadata": 200,
+    "repeatStage.history": 200,
+    "repeatStage.inbox": 200,
+    "moveStage": 200,
+    "moveStage.metadata": 200,
+    "moveStage.history": 200,
+    "moveStage.inbox": 200,
+    "clearMoved": 204,
+    "clearMoved.metadata": 200,
+    "clearMoved.history": 200,
+    "clearMoved.inbox": 200,
+    "beforeSwitchingMode": 200,
+    "beforeSwitchingMode.metadata": 200,
+    "beforeSwitchingMode.history": 200,
+    "beforeSwitchingMode.inbox": 200,
+    "changeToHistoryOnly": 200,
+    "changeToHistoryOnly.metadata": 200,
+    "changeToHistoryOnly.history": 200,
+    "changeToHistoryOnly.inbox": 200,
+    "clearSwitched": 204,
+    "clearSwitched.metadata": 200,
+    "clearSwitched.history": 200,
+    "clearSwitched.inbox": 200,
+    "rawStage.assistant": 200,
+    "rawStage.assistant.metadata": 200,
+    "rawStage.assistant.history": 200,
+    "rawStage.assistant.inbox": 200,
+    "rawClear.assistant": 204,
+    "rawClear.assistant.metadata": 200,
+    "rawClear.assistant.history": 200,
+    "rawClear.assistant.inbox": 200,
+    "rawStage.idle": 200,
+    "rawStage.idle.metadata": 200,
+    "rawStage.idle.history": 200,
+    "rawStage.idle.inbox": 200,
+    "rawClear.idle": 204,
+    "rawClear.idle.metadata": 200,
+    "rawClear.idle.history": 200,
+    "rawClear.idle.inbox": 200,
+    "rawStage.model-switched": 200,
+    "rawStage.model-switched.metadata": 200,
+    "rawStage.model-switched.history": 200,
+    "rawStage.model-switched.inbox": 200,
+    "rawClear.model-switched": 204,
+    "rawClear.model-switched.metadata": 200,
+    "rawClear.model-switched.history": 200,
+    "rawClear.model-switched.inbox": 200,
+    "dirty.metadata": 200,
+    "dirty.history": 200,
+    "dirty.inbox": 200,
+    "dirtyStage": 200,
+    "dirtyStage.metadata": 200,
+    "dirtyStage.history": 200,
+    "dirtyStage.inbox": 200,
+    "external.metadata": 200,
+    "external.history": 200,
+    "external.inbox": 200,
+    "dirtyClear": 204,
+    "dirtyClear.metadata": 200,
+    "dirtyClear.history": 200,
+    "dirtyClear.inbox": 200,
+    "clean.metadata": 200,
+    "clean.history": 200,
+    "clean.inbox": 200,
+    "cleanStage": 200,
+    "cleanStage.metadata": 200,
+    "cleanStage.history": 200,
+    "cleanStage.inbox": 200,
+    "cleanClear": 204,
+    "cleanClear.metadata": 200,
+    "cleanClear.history": 200,
+    "cleanClear.inbox": 200,
+    "beforeRestart": 200,
+    "beforeRestart.metadata": 200,
+    "beforeRestart.history": 200,
+    "beforeRestart.inbox": 200,
+    "afterRestart.metadata": 200,
+    "afterRestart.history": 200,
+    "afterRestart.inbox": 200,
+    "beforeCommit.metadata": 200,
+    "beforeCommit.history": 200,
+    "beforeCommit.inbox": 200,
+    "commit": 204,
+    "commit.metadata": 200,
+    "commit.history": 200,
+    "commit.inbox": 200,
+    "repeatCommit": 204,
+    "repeatCommit.metadata": 200,
+    "repeatCommit.history": 200,
+    "repeatCommit.inbox": 200,
+    "removedTarget": 404,
+    "removedFork": 404,
+    "park": 200,
+    "parked.metadata": 200,
+    "parked.history": 200,
+    "parked.inbox": 200,
+    "queuedStage": 200,
+    "queuedStage.metadata": 200,
+    "queuedStage.history": 200,
+    "queuedStage.inbox": 200,
+    "queuedCommit": 204,
+    "queuedCommit.metadata": 200,
+    "queuedCommit.history": 200,
+    "queuedCommit.inbox": 200,
+    "beforeImplicit.metadata": 200,
+    "beforeImplicit.history": 200,
+    "beforeImplicit.inbox": 200,
+    "implicitStage": 200,
+    "implicitStage.metadata": 200,
+    "implicitStage.history": 200,
+    "implicitStage.inbox": 200,
+    "implicitPrompt": 200,
+    "implicitCommit.metadata": 200,
+    "implicitCommit.history": 200,
+    "implicitCommit.inbox": 200,
+    "emptySession": 200,
+    "emptyFork": 400,
+    "busyPermissions": 204,
+    "busyModel": 204,
+    "busyPrompt": 200,
+    "permission": 200,
+    "busyStage": 409,
+    "busyClear": 409,
+    "busyCommit": 409,
+    "interruptFixture": 200
+  },
+  "events": [
+    "session.forked",
+    "session.revert.cleared",
+    "session.revert.committed",
+    "session.revert.staged"
+  ],
+  "states": {
+    "original": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "fork.model-switched": {
+      "owner": "ses_d4eb40e33ffeM56Vu3oyLX1t1Z",
+      "fork": {
+        "sessionID": "ses_d4eb422b2ffehy1482bqOlqN6J",
+        "boundary": {
+          "type": "before",
+          "messageID": "msg_2b14bdfea001E1LUUtrM3MmnUh"
+        }
+      },
+      "stage": null,
+      "messages": [],
+      "inputs": [],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "fork.agent-switched": {
+      "owner": "ses_d4eb40e0affevbnKRwtsMpL70y",
+      "fork": {
+        "sessionID": "ses_d4eb422b2ffehy1482bqOlqN6J",
+        "boundary": {
+          "type": "before",
+          "messageID": "msg_2b14be087001RBjVi4F6Mql1TS"
+        }
+      },
+      "stage": null,
+      "messages": [
+        "msg_2b14bf1f6001wmnj7W9Jodz1t5_2"
+      ],
+      "inputs": [],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "fork.user": {
+      "owner": "ses_d4eb40debffe5NKSSx0Cwp4EnW",
+      "fork": {
+        "sessionID": "ses_d4eb422b2ffehy1482bqOlqN6J",
+        "boundary": {
+          "type": "before",
+          "messageID": "msg_wi021_turn2"
+        }
+      },
+      "stage": null,
+      "messages": [
+        "msg_2b14bf214002EtXcuMjSHPaMF5_2",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_3",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_7",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_8",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_15",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_20"
+      ],
+      "inputs": [
+        "Review release 1"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "fork.assistant": {
+      "owner": "ses_d4eb40dcaffe6RLgbJ42mO8qfm",
+      "fork": {
+        "sessionID": "ses_d4eb422b2ffehy1482bqOlqN6J",
+        "boundary": {
+          "type": "before",
+          "messageID": "msg_2b14be4f2001VBjQgvmGH3FQuw"
+        }
+      },
+      "stage": null,
+      "messages": [
+        "msg_2b14bf235002X12s4oK7cit8tE_2",
+        "msg_2b14bf235002X12s4oK7cit8tE_3",
+        "msg_2b14bf235002X12s4oK7cit8tE_7"
+      ],
+      "inputs": [
+        "Review release 1"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "fork.idle": {
+      "owner": "ses_d4eb40d99ffeDAO7cK0fZp4DQ2",
+      "fork": {
+        "sessionID": "ses_d4eb422b2ffehy1482bqOlqN6J",
+        "boundary": {
+          "type": "before",
+          "messageID": "msg_2b14be9770012kYe8jbuKqx2ET"
+        }
+      },
+      "stage": null,
+      "messages": [
+        "msg_2b14bf266002sfea4rPrWLzghg_2",
+        "msg_2b14bf266002sfea4rPrWLzghg_3",
+        "msg_2b14bf266002sfea4rPrWLzghg_7",
+        "msg_2b14bf266002sfea4rPrWLzghg_8",
+        "msg_2b14bf266002sfea4rPrWLzghg_15"
+      ],
+      "inputs": [
+        "Review release 1"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "fork.full": {
+      "owner": "ses_d4eb40d7effe3vNlgapUmZZtJ6",
+      "fork": {
+        "sessionID": "ses_d4eb422b2ffehy1482bqOlqN6J",
+        "boundary": {
+          "type": "through",
+          "messageID": "msg_2b14bf04a0019kbf2c0qqTS2ij"
+        }
+      },
+      "stage": null,
+      "messages": [
+        "msg_2b14bf282001FpTj4h3c4b7zao_2",
+        "msg_2b14bf282001FpTj4h3c4b7zao_3",
+        "msg_2b14bf282001FpTj4h3c4b7zao_7",
+        "msg_2b14bf282001FpTj4h3c4b7zao_8",
+        "msg_2b14bf282001FpTj4h3c4b7zao_15",
+        "msg_2b14bf282001FpTj4h3c4b7zao_20",
+        "msg_2b14bf282001FpTj4h3c4b7zao_23",
+        "msg_2b14bf282001FpTj4h3c4b7zao_24",
+        "msg_2b14bf282001FpTj4h3c4b7zao_31",
+        "msg_2b14bf282001FpTj4h3c4b7zao_36",
+        "msg_2b14bf282001FpTj4h3c4b7zao_39",
+        "msg_2b14bf282001FpTj4h3c4b7zao_40",
+        "msg_2b14bf282001FpTj4h3c4b7zao_47",
+        "msg_2b14bf282001FpTj4h3c4b7zao_52"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "fork.repeat": {
+      "owner": "ses_d4eb40d5effeqUSrJOmWeE5dBk",
+      "fork": {
+        "sessionID": "ses_d4eb422b2ffehy1482bqOlqN6J",
+        "boundary": {
+          "type": "before",
+          "messageID": "msg_wi021_turn2"
+        }
+      },
+      "stage": null,
+      "messages": [
+        "msg_2b14bf2a1002lQMElkcpNfHGcQ_2",
+        "msg_2b14bf2a1002lQMElkcpNfHGcQ_3",
+        "msg_2b14bf2a1002lQMElkcpNfHGcQ_7",
+        "msg_2b14bf2a1002lQMElkcpNfHGcQ_8",
+        "msg_2b14bf2a1002lQMElkcpNfHGcQ_15",
+        "msg_2b14bf2a1002lQMElkcpNfHGcQ_20"
+      ],
+      "inputs": [
+        "Review release 1"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "sourceAfterFork": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [
+        "msg_wi021_queued"
+      ],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "parkedStage": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn2",
+        "snapshot": "a522b19e52c2a2179d92629848339f7dde132a07",
+        "files": []
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [
+        "msg_wi021_queued"
+      ],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "unpark": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn2",
+        "snapshot": "a522b19e52c2a2179d92629848339f7dde132a07",
+        "files": []
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "clearParkedStage": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "beforeHistoryOnly": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "stageHistoryOnly": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn2",
+        "snapshot": "a522b19e52c2a2179d92629848339f7dde132a07",
+        "files": []
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "clearHistoryOnly": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "repeatClear": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "historyOnlyBeforeEdit": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn2",
+        "snapshot": "a522b19e52c2a2179d92629848339f7dde132a07",
+        "files": []
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "editDuringHistoryOnly": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn2",
+        "snapshot": "a522b19e52c2a2179d92629848339f7dde132a07",
+        "files": []
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "5C178E056A30B9D93D0B176BCA132E463A3A07C444F549EE67B58DA73DB7BF07",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "clearHistoryAfterEdit": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "5C178E056A30B9D93D0B176BCA132E463A3A07C444F549EE67B58DA73DB7BF07",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "defaultStage": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn2",
+        "snapshot": "a522b19e52c2a2179d92629848339f7dde132a07",
+        "files": [
+          {
+            "file": "modified.txt",
+            "patch": "diff --git a/modified.txt b/modified.txt\nindex 466244f..df6c0c8 100644\n--- a/modified.txt\n+++ b/modified.txt\n@@ -1 +1 @@\n-controlled turn 3\n+controlled turn 1\n",
+            "additions": 1,
+            "deletions": 1,
+            "status": "modified"
+          }
+        ]
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "FBEC687226309EBAE0249810992E8A074949BEA86D2D69B6F7147C4D71B89735",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "repeatStage": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn2",
+        "snapshot": "a522b19e52c2a2179d92629848339f7dde132a07",
+        "files": [
+          {
+            "file": "modified.txt",
+            "patch": "diff --git a/modified.txt b/modified.txt\nindex 466244f..df6c0c8 100644\n--- a/modified.txt\n+++ b/modified.txt\n@@ -1 +1 @@\n-controlled turn 3\n+controlled turn 1\n",
+            "additions": 1,
+            "deletions": 1,
+            "status": "modified"
+          }
+        ]
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "FBEC687226309EBAE0249810992E8A074949BEA86D2D69B6F7147C4D71B89735",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "moveStage": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn3",
+        "snapshot": "a522b19e52c2a2179d92629848339f7dde132a07",
+        "files": [
+          {
+            "file": "modified.txt",
+            "patch": "diff --git a/modified.txt b/modified.txt\nindex 466244f..8eb0e63 100644\n--- a/modified.txt\n+++ b/modified.txt\n@@ -1 +1 @@\n-controlled turn 3\n+controlled turn 2\n",
+            "additions": 1,
+            "deletions": 1,
+            "status": "modified"
+          }
+        ]
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "787B1AE6D8B4CCE744608D9B0B8ED3F296E226DDB814929B98B673321AE1E530",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "clearMoved": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "beforeSwitchingMode": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn2",
+        "snapshot": "a522b19e52c2a2179d92629848339f7dde132a07",
+        "files": [
+          {
+            "file": "modified.txt",
+            "patch": "diff --git a/modified.txt b/modified.txt\nindex 466244f..df6c0c8 100644\n--- a/modified.txt\n+++ b/modified.txt\n@@ -1 +1 @@\n-controlled turn 3\n+controlled turn 1\n",
+            "additions": 1,
+            "deletions": 1,
+            "status": "modified"
+          }
+        ]
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "FBEC687226309EBAE0249810992E8A074949BEA86D2D69B6F7147C4D71B89735",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "changeToHistoryOnly": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn3",
+        "snapshot": "a522b19e52c2a2179d92629848339f7dde132a07",
+        "files": []
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "clearSwitched": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "rawStage.assistant": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "snapshot": "a522b19e52c2a2179d92629848339f7dde132a07",
+        "files": []
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "rawClear.assistant": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD",
+        "msg_2b14c0311001ASmDEIrzhLNuLh"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "rawStage.idle": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_2b14be9770012kYe8jbuKqx2ET",
+        "snapshot": "a522b19e52c2a2179d92629848339f7dde132a07",
+        "files": []
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD",
+        "msg_2b14c0311001ASmDEIrzhLNuLh"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "rawClear.idle": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD",
+        "msg_2b14c0311001ASmDEIrzhLNuLh",
+        "msg_2b14c03d8001QP311LnA3dwq3b"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "rawStage.model-switched": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "snapshot": "a522b19e52c2a2179d92629848339f7dde132a07",
+        "files": []
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD",
+        "msg_2b14c0311001ASmDEIrzhLNuLh",
+        "msg_2b14c03d8001QP311LnA3dwq3b"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "rawClear.model-switched": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD",
+        "msg_2b14c0311001ASmDEIrzhLNuLh",
+        "msg_2b14c03d8001QP311LnA3dwq3b",
+        "msg_2b14c04a8001wbpzkBzaWlbxPg"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "F641F022503420433A082E885647810297B74DB84E34A743976893E73E7E20CC"
+    },
+    "dirty": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD",
+        "msg_2b14c0311001ASmDEIrzhLNuLh",
+        "msg_2b14c03d8001QP311LnA3dwq3b",
+        "msg_2b14c04a8001wbpzkBzaWlbxPg"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "C318BDFCCA33394A9605A5597C491AEAE5059356CCE05EDA5CA5BD8C91847237",
+      "unrelatedSha256": "F59793BE65A222B6A26D41D8608676D53180317AB1C52DF9CAFD0A88043C7891"
+    },
+    "dirtyStage": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn2",
+        "snapshot": "ca78d44894d73c4421cd1edc9eee649ae85cde98",
+        "files": [
+          {
+            "file": "modified.txt",
+            "patch": "diff --git a/modified.txt b/modified.txt\nindex 50c587e..df6c0c8 100644\n--- a/modified.txt\n+++ b/modified.txt\n@@ -1 +1 @@\n-Edited before staging\n\\ No newline at end of file\n+controlled turn 1\n",
+            "additions": 1,
+            "deletions": 1,
+            "status": "modified"
+          }
+        ]
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD",
+        "msg_2b14c0311001ASmDEIrzhLNuLh",
+        "msg_2b14c03d8001QP311LnA3dwq3b",
+        "msg_2b14c04a8001wbpzkBzaWlbxPg"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "FBEC687226309EBAE0249810992E8A074949BEA86D2D69B6F7147C4D71B89735",
+      "unrelatedSha256": "F59793BE65A222B6A26D41D8608676D53180317AB1C52DF9CAFD0A88043C7891"
+    },
+    "external": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn2",
+        "snapshot": "ca78d44894d73c4421cd1edc9eee649ae85cde98",
+        "files": [
+          {
+            "file": "modified.txt",
+            "patch": "diff --git a/modified.txt b/modified.txt\nindex 50c587e..df6c0c8 100644\n--- a/modified.txt\n+++ b/modified.txt\n@@ -1 +1 @@\n-Edited before staging\n\\ No newline at end of file\n+controlled turn 1\n",
+            "additions": 1,
+            "deletions": 1,
+            "status": "modified"
+          }
+        ]
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD",
+        "msg_2b14c0311001ASmDEIrzhLNuLh",
+        "msg_2b14c03d8001QP311LnA3dwq3b",
+        "msg_2b14c04a8001wbpzkBzaWlbxPg"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4456D917B3C795E277C3EB9CA2C9AE4496C612855AEB7633B363BEBC7CB51271",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    },
+    "dirtyClear": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD",
+        "msg_2b14c0311001ASmDEIrzhLNuLh",
+        "msg_2b14c03d8001QP311LnA3dwq3b",
+        "msg_2b14c04a8001wbpzkBzaWlbxPg",
+        "msg_2b14c08aa001GwZ49YoSzD3Oum"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "C318BDFCCA33394A9605A5597C491AEAE5059356CCE05EDA5CA5BD8C91847237",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    },
+    "clean": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD",
+        "msg_2b14c0311001ASmDEIrzhLNuLh",
+        "msg_2b14c03d8001QP311LnA3dwq3b",
+        "msg_2b14c04a8001wbpzkBzaWlbxPg",
+        "msg_2b14c08aa001GwZ49YoSzD3Oum"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    },
+    "cleanStage": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn1",
+        "snapshot": "37462ff78db0a3d0e31cc251e693aa7cc6e8e275",
+        "files": [
+          {
+            "file": "modified.txt",
+            "patch": "diff --git a/modified.txt b/modified.txt\nindex 466244f..180b47c 100644\n--- a/modified.txt\n+++ b/modified.txt\n@@ -1 +1 @@\n-controlled turn 3\n+baseline\n",
+            "additions": 1,
+            "deletions": 1,
+            "status": "modified"
+          }
+        ]
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD",
+        "msg_2b14c0311001ASmDEIrzhLNuLh",
+        "msg_2b14c03d8001QP311LnA3dwq3b",
+        "msg_2b14c04a8001wbpzkBzaWlbxPg",
+        "msg_2b14c08aa001GwZ49YoSzD3Oum"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4B654BD1437066B13498661F3CA14774DAF1066D072036BEFFAF06F0C014250E",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    },
+    "cleanClear": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD",
+        "msg_2b14c0311001ASmDEIrzhLNuLh",
+        "msg_2b14c03d8001QP311LnA3dwq3b",
+        "msg_2b14c04a8001wbpzkBzaWlbxPg",
+        "msg_2b14c08aa001GwZ49YoSzD3Oum",
+        "msg_2b14c0da70017vEoTNwzFpNKfg"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "4A6AA3D8F20D5BF43F8F10108B9884B65F5404EFAB7B6213D861E064B205900B",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    },
+    "beforeRestart": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn2",
+        "snapshot": "37462ff78db0a3d0e31cc251e693aa7cc6e8e275",
+        "files": [
+          {
+            "file": "modified.txt",
+            "patch": "diff --git a/modified.txt b/modified.txt\nindex 466244f..df6c0c8 100644\n--- a/modified.txt\n+++ b/modified.txt\n@@ -1 +1 @@\n-controlled turn 3\n+controlled turn 1\n",
+            "additions": 1,
+            "deletions": 1,
+            "status": "modified"
+          }
+        ]
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD",
+        "msg_2b14c0311001ASmDEIrzhLNuLh",
+        "msg_2b14c03d8001QP311LnA3dwq3b",
+        "msg_2b14c04a8001wbpzkBzaWlbxPg",
+        "msg_2b14c08aa001GwZ49YoSzD3Oum",
+        "msg_2b14c0da70017vEoTNwzFpNKfg"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "FBEC687226309EBAE0249810992E8A074949BEA86D2D69B6F7147C4D71B89735",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    },
+    "afterRestart": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn2",
+        "snapshot": "37462ff78db0a3d0e31cc251e693aa7cc6e8e275",
+        "files": [
+          {
+            "file": "modified.txt",
+            "patch": "diff --git a/modified.txt b/modified.txt\nindex 466244f..df6c0c8 100644\n--- a/modified.txt\n+++ b/modified.txt\n@@ -1 +1 @@\n-controlled turn 3\n+controlled turn 1\n",
+            "additions": 1,
+            "deletions": 1,
+            "status": "modified"
+          }
+        ]
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD",
+        "msg_2b14c0311001ASmDEIrzhLNuLh",
+        "msg_2b14c03d8001QP311LnA3dwq3b",
+        "msg_2b14c04a8001wbpzkBzaWlbxPg",
+        "msg_2b14c08aa001GwZ49YoSzD3Oum",
+        "msg_2b14c0da70017vEoTNwzFpNKfg"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "FBEC687226309EBAE0249810992E8A074949BEA86D2D69B6F7147C4D71B89735",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    },
+    "beforeCommit": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": {
+        "messageID": "msg_wi021_turn2",
+        "snapshot": "37462ff78db0a3d0e31cc251e693aa7cc6e8e275",
+        "files": [
+          {
+            "file": "modified.txt",
+            "patch": "diff --git a/modified.txt b/modified.txt\nindex 466244f..df6c0c8 100644\n--- a/modified.txt\n+++ b/modified.txt\n@@ -1 +1 @@\n-controlled turn 3\n+controlled turn 1\n",
+            "additions": 1,
+            "deletions": 1,
+            "status": "modified"
+          }
+        ]
+      },
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET",
+        "msg_wi021_turn2",
+        "msg_2b14be993001JZnlHGGDZw2LCl",
+        "msg_2b14bebe1001WcqagbJvwThcj7",
+        "msg_2b14becbc001uxpICL6kk0vpjB",
+        "msg_wi021_turn3",
+        "msg_2b14beced001guZqDIeECQKu5V",
+        "msg_2b14bef81001jXFu7yQgVKpl3V",
+        "msg_2b14bf04a0019kbf2c0qqTS2ij",
+        "msg_2b14bf3ad001qiKDASHG7kQieK",
+        "msg_2b14bf4a0001pwF9djzWE13Z2T",
+        "msg_2b14bf4b8001o4x9lIi4ylRyGI",
+        "msg_2b14bf5a3001uDLABgQ5FQ4aCa",
+        "msg_2b14bfdaf00170cjJCus3dJFZJ",
+        "msg_2b14c0226001Y8hXE37HF0zMcD",
+        "msg_2b14c0311001ASmDEIrzhLNuLh",
+        "msg_2b14c03d8001QP311LnA3dwq3b",
+        "msg_2b14c04a8001wbpzkBzaWlbxPg",
+        "msg_2b14c08aa001GwZ49YoSzD3Oum",
+        "msg_2b14c0da70017vEoTNwzFpNKfg"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [],
+      "fileSha256": "F48C067D6903EF5B15B5C5269676513F4D8A2505CC5CD02D048FD25250855817",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    },
+    "commit": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET"
+      ],
+      "inputs": [
+        "Review release 1"
+      ],
+      "queue": [],
+      "fileSha256": "F48C067D6903EF5B15B5C5269676513F4D8A2505CC5CD02D048FD25250855817",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    },
+    "repeatCommit": {
+      "owner": "ses_d4eb422b2ffehy1482bqOlqN6J",
+      "fork": null,
+      "stage": null,
+      "messages": [
+        "msg_2b14bdfea001E1LUUtrM3MmnUh",
+        "msg_2b14be087001RBjVi4F6Mql1TS",
+        "msg_wi021_turn1",
+        "msg_2b14be4f2001VBjQgvmGH3FQuw",
+        "msg_2b14be8a8001dki3yz0Gl1OUsM",
+        "msg_2b14be9770012kYe8jbuKqx2ET"
+      ],
+      "inputs": [
+        "Review release 1"
+      ],
+      "queue": [],
+      "fileSha256": "F48C067D6903EF5B15B5C5269676513F4D8A2505CC5CD02D048FD25250855817",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    },
+    "parked": {
+      "owner": "ses_d4eb40d7effe3vNlgapUmZZtJ6",
+      "fork": {
+        "sessionID": "ses_d4eb422b2ffehy1482bqOlqN6J",
+        "boundary": {
+          "type": "through",
+          "messageID": "msg_2b14bf04a0019kbf2c0qqTS2ij"
+        }
+      },
+      "stage": null,
+      "messages": [
+        "msg_2b14bf282001FpTj4h3c4b7zao_2",
+        "msg_2b14bf282001FpTj4h3c4b7zao_3",
+        "msg_2b14bf282001FpTj4h3c4b7zao_7",
+        "msg_2b14bf282001FpTj4h3c4b7zao_8",
+        "msg_2b14bf282001FpTj4h3c4b7zao_15",
+        "msg_2b14bf282001FpTj4h3c4b7zao_20",
+        "msg_2b14bf282001FpTj4h3c4b7zao_23",
+        "msg_2b14bf282001FpTj4h3c4b7zao_24",
+        "msg_2b14bf282001FpTj4h3c4b7zao_31",
+        "msg_2b14bf282001FpTj4h3c4b7zao_36",
+        "msg_2b14bf282001FpTj4h3c4b7zao_39",
+        "msg_2b14bf282001FpTj4h3c4b7zao_40",
+        "msg_2b14bf282001FpTj4h3c4b7zao_47",
+        "msg_2b14bf282001FpTj4h3c4b7zao_52"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [
+        "msg_wi021_park"
+      ],
+      "fileSha256": "F48C067D6903EF5B15B5C5269676513F4D8A2505CC5CD02D048FD25250855817",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    },
+    "queuedStage": {
+      "owner": "ses_d4eb40d7effe3vNlgapUmZZtJ6",
+      "fork": {
+        "sessionID": "ses_d4eb422b2ffehy1482bqOlqN6J",
+        "boundary": {
+          "type": "through",
+          "messageID": "msg_2b14bf04a0019kbf2c0qqTS2ij"
+        }
+      },
+      "stage": {
+        "messageID": "msg_2b14bf282001FpTj4h3c4b7zao_23",
+        "snapshot": "7263e7f9b6942718383a05d3a3cdf3c3a7838662",
+        "files": []
+      },
+      "messages": [
+        "msg_2b14bf282001FpTj4h3c4b7zao_2",
+        "msg_2b14bf282001FpTj4h3c4b7zao_3",
+        "msg_2b14bf282001FpTj4h3c4b7zao_7",
+        "msg_2b14bf282001FpTj4h3c4b7zao_8",
+        "msg_2b14bf282001FpTj4h3c4b7zao_15",
+        "msg_2b14bf282001FpTj4h3c4b7zao_20",
+        "msg_2b14bf282001FpTj4h3c4b7zao_23",
+        "msg_2b14bf282001FpTj4h3c4b7zao_24",
+        "msg_2b14bf282001FpTj4h3c4b7zao_31",
+        "msg_2b14bf282001FpTj4h3c4b7zao_36",
+        "msg_2b14bf282001FpTj4h3c4b7zao_39",
+        "msg_2b14bf282001FpTj4h3c4b7zao_40",
+        "msg_2b14bf282001FpTj4h3c4b7zao_47",
+        "msg_2b14bf282001FpTj4h3c4b7zao_52"
+      ],
+      "inputs": [
+        "Review release 1",
+        "Review release 2",
+        "Review release 3"
+      ],
+      "queue": [
+        "msg_wi021_park"
+      ],
+      "fileSha256": "F48C067D6903EF5B15B5C5269676513F4D8A2505CC5CD02D048FD25250855817",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    },
+    "queuedCommit": {
+      "owner": "ses_d4eb40d7effe3vNlgapUmZZtJ6",
+      "fork": {
+        "sessionID": "ses_d4eb422b2ffehy1482bqOlqN6J",
+        "boundary": {
+          "type": "through",
+          "messageID": "msg_2b14bf04a0019kbf2c0qqTS2ij"
+        }
+      },
+      "stage": null,
+      "messages": [
+        "msg_2b14bf282001FpTj4h3c4b7zao_2",
+        "msg_2b14bf282001FpTj4h3c4b7zao_3",
+        "msg_2b14bf282001FpTj4h3c4b7zao_7",
+        "msg_2b14bf282001FpTj4h3c4b7zao_8",
+        "msg_2b14bf282001FpTj4h3c4b7zao_15",
+        "msg_2b14bf282001FpTj4h3c4b7zao_20"
+      ],
+      "inputs": [
+        "Review release 1"
+      ],
+      "queue": [],
+      "fileSha256": "F48C067D6903EF5B15B5C5269676513F4D8A2505CC5CD02D048FD25250855817",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    },
+    "beforeImplicit": {
+      "owner": "ses_d4eb40debffe5NKSSx0Cwp4EnW",
+      "fork": {
+        "sessionID": "ses_d4eb422b2ffehy1482bqOlqN6J",
+        "boundary": {
+          "type": "before",
+          "messageID": "msg_wi021_turn2"
+        }
+      },
+      "stage": null,
+      "messages": [
+        "msg_2b14bf214002EtXcuMjSHPaMF5_2",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_3",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_7",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_8",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_15",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_20"
+      ],
+      "inputs": [
+        "Review release 1"
+      ],
+      "queue": [],
+      "fileSha256": "F48C067D6903EF5B15B5C5269676513F4D8A2505CC5CD02D048FD25250855817",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    },
+    "implicitStage": {
+      "owner": "ses_d4eb40debffe5NKSSx0Cwp4EnW",
+      "fork": {
+        "sessionID": "ses_d4eb422b2ffehy1482bqOlqN6J",
+        "boundary": {
+          "type": "before",
+          "messageID": "msg_wi021_turn2"
+        }
+      },
+      "stage": {
+        "messageID": "msg_2b14bf214002EtXcuMjSHPaMF5_7",
+        "snapshot": "7263e7f9b6942718383a05d3a3cdf3c3a7838662",
+        "files": []
+      },
+      "messages": [
+        "msg_2b14bf214002EtXcuMjSHPaMF5_2",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_3",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_7",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_8",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_15",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_20"
+      ],
+      "inputs": [
+        "Review release 1"
+      ],
+      "queue": [],
+      "fileSha256": "F48C067D6903EF5B15B5C5269676513F4D8A2505CC5CD02D048FD25250855817",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    },
+    "implicitCommit": {
+      "owner": "ses_d4eb40debffe5NKSSx0Cwp4EnW",
+      "fork": {
+        "sessionID": "ses_d4eb422b2ffehy1482bqOlqN6J",
+        "boundary": {
+          "type": "before",
+          "messageID": "msg_wi021_turn2"
+        }
+      },
+      "stage": null,
+      "messages": [
+        "msg_2b14bf214002EtXcuMjSHPaMF5_2",
+        "msg_2b14bf214002EtXcuMjSHPaMF5_3"
+      ],
+      "inputs": [],
+      "queue": [
+        "msg_wi021_implicit"
+      ],
+      "fileSha256": "F48C067D6903EF5B15B5C5269676513F4D8A2505CC5CD02D048FD25250855817",
+      "unrelatedSha256": "6A58E37BC258373931AB31E64EF85695F879394DB8F1C732865D7CF83734FB60"
+    }
+  },
+  "unobserved": [
+    "Concurrent changes within the final request",
+    "Remote and POSIX services",
+    "Non-text restores"
+  ]
+}
