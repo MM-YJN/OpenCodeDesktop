@@ -32,7 +32,7 @@
             <SolidColorBrush x:Key="ShellBorderBrush" Color="{StaticResource CardStrokeColorDefault}" />
             <SolidColorBrush x:Key="ShellDividerBrush" Color="{StaticResource DividerStrokeColorDefault}" />
             <SolidColorBrush x:Key="ShellAccentBrush" Color="{ThemeResource SystemAccentColor}" />
-            <SolidColorBrush x:Key="ShellAccentTextBrush" Color="{ThemeResource SystemAccentColor}" />
+            <StaticResource x:Key="ShellAccentTextBrush" ResourceKey="AccentTextFillColorPrimaryBrush" />
             <SolidColorBrush x:Key="ShellAccentSurfaceBrush" Color="{StaticResource SystemFillColorAttentionBackground}" />
             <SolidColorBrush x:Key="ShellConnectedBrush" Color="{StaticResource SystemFillColorSuccess}" />
             <SolidColorBrush x:Key="ShellConnectedSurfaceBrush" Color="{StaticResource SystemFillColorSuccessBackground}" />
@@ -62,7 +62,7 @@
             <SolidColorBrush x:Key="ShellBorderBrush" Color="{StaticResource CardStrokeColorDefault}" />
             <SolidColorBrush x:Key="ShellDividerBrush" Color="{StaticResource DividerStrokeColorDefault}" />
             <SolidColorBrush x:Key="ShellAccentBrush" Color="{ThemeResource SystemAccentColor}" />
-            <SolidColorBrush x:Key="ShellAccentTextBrush" Color="{ThemeResource SystemAccentColor}" />
+            <StaticResource x:Key="ShellAccentTextBrush" ResourceKey="AccentTextFillColorPrimaryBrush" />
             <SolidColorBrush x:Key="ShellAccentSurfaceBrush" Color="{StaticResource SystemFillColorAttentionBackground}" />
             <SolidColorBrush x:Key="ShellConnectedBrush" Color="{StaticResource SystemFillColorSuccess}" />
             <SolidColorBrush x:Key="ShellConnectedSurfaceBrush" Color="{StaticResource SystemFillColorSuccessBackground}" />
@@ -119,11 +119,11 @@
     <Thickness x:Key="ShellPanePadding">12</Thickness>
     <Thickness x:Key="ShellCardPadding">16</Thickness>
     <Thickness x:Key="ShellCardSpaciousPadding">24</Thickness>
-    <Thickness x:Key="ShellStatusPadding">16,6</Thickness>
+    <Thickness x:Key="ShellStatusPadding">12,2</Thickness>
     <Thickness x:Key="ShellTitleBarPadding">16,0,0,0</Thickness>
     <Thickness x:Key="ShellSidebarPadding">12,16</Thickness>
-    <Thickness x:Key="ShellWorkspaceHeaderPadding">20,12</Thickness>
-    <Thickness x:Key="ShellComposerMargin">0,16</Thickness>
+    <Thickness x:Key="ShellWorkspaceHeaderPadding">20,10</Thickness>
+    <Thickness x:Key="ShellComposerMargin">0,10,0,16</Thickness>
     <Thickness x:Key="ShellHairlineThickness">1</Thickness>
     <Thickness x:Key="ShellStatusBorderThickness">0,1,0,0</Thickness>
     <Thickness x:Key="ShellHeaderBorderThickness">0,0,0,1</Thickness>
@@ -131,7 +131,7 @@
     <Thickness x:Key="ShellProjectsBorderThickness">0,0,1,0</Thickness>
 
     <CornerRadius x:Key="ShellCornerRadiusSmall">4</CornerRadius>
-    <CornerRadius x:Key="ShellStatusIndicatorCornerRadius">2</CornerRadius>
+    <CornerRadius x:Key="ShellStatusIndicatorCornerRadius">4</CornerRadius>
     <CornerRadius x:Key="ShellCornerRadiusMedium">6</CornerRadius>
     <CornerRadius x:Key="ShellCardCornerRadius">8</CornerRadius>
     <CornerRadius x:Key="ShellCornerRadiusLarge">12</CornerRadius>
@@ -145,9 +145,9 @@
     <x:Double x:Key="ShellHeadingFontSize">20</x:Double>
     <x:Double x:Key="ShellTitleFontSize">28</x:Double>
     <x:Double x:Key="ShellLineHeight">20</x:Double>
-    <x:Double x:Key="ShellContentMaximumWidth">760</x:Double>
+    <x:Double x:Key="ShellContentMaximumWidth">860</x:Double>
     <FontFamily x:Key="ShellCodeFontFamily">Cascadia Mono,Consolas</FontFamily>
-    <FontFamily x:Key="ShellIconFontFamily">Segoe MDL2 Assets</FontFamily>
+    <FontFamily x:Key="ShellIconFontFamily">Segoe Fluent Icons,Segoe MDL2 Assets</FontFamily>
 
     <!-- Window, pane and composer sizing. -->
     <x:Double x:Key="ShellWindowInitialWidth">1440</x:Double>
@@ -257,6 +257,10 @@
     </Style>
     <Style x:Key="ShellSelectableBodyTextStyle" TargetType="TextBlock" BasedOn="{StaticResource ShellBodyTextStyle}">
         <Setter Property="IsTextSelectionEnabled" Value="True" />
+    </Style>
+    <Style x:Key="ShellConversationTextStyle" TargetType="TextBlock" BasedOn="{StaticResource ShellSelectableBodyTextStyle}">
+        <Setter Property="LineHeight" Value="23" />
+        <Setter Property="LineStackingStrategy" Value="MaxHeight" />
     </Style>
     <Style x:Key="ShellSelectableHeadingTextStyle" TargetType="TextBlock" BasedOn="{StaticResource ShellHeadingTextStyle}">
         <Setter Property="IsTextSelectionEnabled" Value="True" />
@@ -385,7 +389,7 @@
         <Setter Property="BorderBrush" Value="{ThemeResource ShellAccentBrush}" />
     </Style>
     <Style x:Key="ShellComposerSurfaceStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource ShellCardSurfaceBrush}" />
+        <Setter Property="Background" Value="{ThemeResource ShellElevatedSurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource ShellBorderBrush}" />
         <Setter Property="BorderThickness" Value="{StaticResource ShellHairlineThickness}" />
         <Setter Property="CornerRadius" Value="{StaticResource ShellCornerRadiusLarge}" />

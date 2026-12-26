@@ -23,6 +23,7 @@ public sealed partial class WorkspaceView : UserControl
 
     public event EventHandler? SettingsRequested;
     internal event EventHandler? ProjectsPaneChanged;
+    internal event EventHandler? ConnectionsRequested;
     internal Button ConnectionSelector => ServerSelector;
 
     public WorkspaceView()
@@ -122,6 +123,14 @@ public sealed partial class WorkspaceView : UserControl
         {
             ServerSelector.Focus(FocusState.Programmatic);
         }
+        else if (NeutralState.Visibility == Visibility.Visible)
+        {
+            WorkspaceAction.Focus(FocusState.Programmatic);
+        }
+        else if (FilesContent.Visibility == Visibility.Visible)
+        {
+            FilesContent.FocusInitial();
+        }
         else
         {
             DetailsToggle.Focus(FocusState.Programmatic);
@@ -199,6 +208,22 @@ public sealed partial class WorkspaceView : UserControl
         DetailsToggle.Focus(FocusState.Programmatic);
     }
 
+    private void NewDraft_Click(object sender, RoutedEventArgs args)
+    {
+        if (ProjectActions.Tag is string directory && _live is { IsLoading: false })
+        {
+            StartNewDraftAsync(directory);
+        }
+    }
+
+    private async void SearchSessions_ClickAsync(object sender, RoutedEventArgs args)
+    {
+        if (ProjectActions.Tag is string directory && _live is { IsLoading: false } live)
+        {
+            await SearchProjectSessionsAsync(live, directory).ConfigureAwait(true);
+        }
+    }
+
     private async void AddProject_ClickAsync(object sender, RoutedEventArgs args) => await ShowAddProjectDialogAsync().ConfigureAwait(true);
 
     private async Task ShowAddProjectDialogAsync()
@@ -262,9 +287,50 @@ public sealed partial class WorkspaceView : UserControl
         }
     }
 
+    private void CentralWorkspace_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        Visibility labels = args.NewSize.Width < 700 ? Visibility.Collapsed : Visibility.Visible;
+        TerminalLabel.Visibility = DetailsLabel.Visibility = labels;
+    }
+
+    private void ComposerToolbar_SizeChanged(object sender, SizeChangedEventArgs args) => UpdateComposerLayout(args.NewSize.Width);
+
+    private void UpdateComposerLayout(double width)
+    {
+        // Reserve room only for the actions and selectors currently in use.
+        double required = 460 + (VariantSelector.Visibility == Visibility.Visible ? 120 : 0)
+            + (StopButton.Visibility == Visibility.Visible ? 110 : 0);
+        bool stacked = width < required;
+        Grid.SetColumnSpan(TaskOptions, stacked ? 2 : 1);
+        Grid.SetRow(TaskActions, stacked ? 1 : 0);
+        Grid.SetColumn(TaskActions, stacked ? 0 : 1);
+        Grid.SetColumnSpan(TaskActions, stacked ? 2 : 1);
+        ComposerToolbar.RowSpacing = stacked ? ShellUi.Dimension("ShellSpaceSmall") : 0;
+    }
+
+    private void DraftBox_FocusChanged(object sender, RoutedEventArgs args)
+    {
+        if (DraftBox.FocusState == FocusState.Unfocused)
+        {
+            ComposerCard.ClearValue(Border.BorderBrushProperty);
+        }
+        else
+        {
+            ComposerCard.BorderBrush = ShellUi.Brush("ShellFocusBrush");
+        }
+    }
+
+    private void UpdateComposerHintVisibility(double height)
+    {
+        // The conversation height itself changes when the hint appears.
+        ComposerHint.Visibility = height < 600 && ComposerHint.Text == ShellPresentation.SendShortcutHint
+            ? Visibility.Collapsed : Visibility.Visible;
+    }
+
     private void DetailsLayout_SizeChanged(object sender, SizeChangedEventArgs args)
     {
         bool compact = args.NewSize.Height < 600;
+        UpdateComposerHintVisibility(args.NewSize.Height);
         SessionTitle.MaxLines = compact ? 1 : 2;
         DraftBox.MaxHeight = compact ? 68 : 180;
         DraftBox.MinHeight = compact ? 48 : 68;
@@ -284,7 +350,8 @@ public sealed partial class WorkspaceView : UserControl
     {
         DetailsLayout.DisplayMode = _expanded || _detailsInline == true ? SplitViewDisplayMode.Inline : SplitViewDisplayMode.Overlay;
         double available = Math.Max(0, DetailsLayout.ActualWidth);
-        DetailsLayout.OpenPaneLength = _expanded ? available : Math.Min(_detailsWidth, Math.Max(0, available - 48));
+        double reserved = _detailsInline == true ? ShellUi.Dimension("ShellConversationMinimumWidth") : 48;
+        DetailsLayout.OpenPaneLength = _expanded ? available : Math.Min(_detailsWidth, Math.Max(0, available - reserved));
         DetailsRegion.Width = DetailsLayout.OpenPaneLength;
         CentralWorkspace.Visibility = _expanded ? Visibility.Collapsed : Visibility.Visible;
         if (ExpandButton.Content is FontIcon icon)

@@ -37,7 +37,7 @@
     </DataTemplate>
     <DataTemplate x:Key="UserEntryTemplate">
         <StackPanel HorizontalAlignment="Right" MaxWidth="620" Spacing="4">
-            <Border Background="{ThemeResource ShellAccentSurfaceBrush}" BorderBrush="{ThemeResource ShellAccentBrush}"
+            <Border Background="{ThemeResource ShellAccentSurfaceBrush}" BorderBrush="{ThemeResource ShellDividerBrush}"
                     BorderThickness="{StaticResource ShellHairlineThickness}" CornerRadius="{StaticResource ShellCornerRadiusLarge}" Padding="14,10">
                 <StackPanel x:Name="Segments" Spacing="6" />
             </Border>
@@ -45,7 +45,7 @@
         </StackPanel>
     </DataTemplate>
     <DataTemplate x:Key="AssistantEntryTemplate">
-        <StackPanel x:Name="Segments" Spacing="8" HorizontalAlignment="Left" />
+        <StackPanel x:Name="Segments" Spacing="{StaticResource ShellSpaceCompact}" HorizontalAlignment="Stretch" />
     </DataTemplate>
     <DataTemplate x:Key="DividerEntryTemplate">
         <TextBlock x:Name="Label" Style="{StaticResource ShellTertiaryTextStyle}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="620" Margin="0,-6,0,-6" />

@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media;
 
 using OpenCodeDesktop.Core.Workspaces;
@@ -554,6 +556,9 @@ public sealed partial class WorkspaceView
                 case ConversationSegmentKind.Activity:
                     content.Children.Add(BuildActivityBlock(segment, entry.Key + "#" + index));
                     break;
+                case ConversationSegmentKind.Text when entry.Role == ConversationRole.Assistant:
+                    content.Children.Add(AssistantParagraph(segment.Text));
+                    break;
                 default:
                     TextBlock text = ShellUi.Text(segment.Text, "ShellSelectableBodyTextStyle");
                     text.Foreground = foreground;
@@ -561,6 +566,32 @@ public sealed partial class WorkspaceView
                     break;
             }
         }
+    }
+
+    private static TextBlock AssistantParagraph(string source)
+    {
+        // Keep a paragraph selectable as one unit, including its inline code.
+        TextBlock paragraph = ShellUi.Text("", "ShellConversationTextStyle");
+        foreach (AssistantRun part in AssistantText.Format(source))
+        {
+            Run run = new() { Text = part.Text };
+            switch (part.Style)
+            {
+                case AssistantTextStyle.Heading:
+                    run.FontWeight = FontWeights.SemiBold;
+                    run.FontSize = ShellUi.Dimension("ShellSubheadingFontSize");
+                    break;
+                case AssistantTextStyle.Strong:
+                    run.FontWeight = FontWeights.Bold;
+                    break;
+                case AssistantTextStyle.Code:
+                    run.FontFamily = ShellUi.Resource<FontFamily>("ShellCodeFontFamily");
+                    run.Foreground = ShellUi.Brush("ShellAccentTextBrush");
+                    break;
+            }
+            paragraph.Inlines.Add(run);
+        }
+        return paragraph;
     }
 
     private Border CodeBlock(string text, bool wrap)

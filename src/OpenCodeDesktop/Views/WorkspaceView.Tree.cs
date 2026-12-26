@@ -41,7 +41,7 @@ public sealed partial class WorkspaceView
             if (!live.IsConnected)
             {
                 ClearProjectTree();
-                ShowProjectTreeMessage("Connect to see saved projects and sessions. Settings > Connections manages profiles.");
+                ShowProjectTreeMessage("Connect a server to see your projects and sessions.");
                 return;
             }
 
@@ -395,7 +395,19 @@ public sealed partial class WorkspaceView
             ? live.SelectSessionAsync(null)
             : live.OpenProjectDraftAsync(directory);
         OpenSessionTab(live, directory, null, "New-session draft");
+        if (ProjectsLayout.DisplayMode == SplitViewDisplayMode.Overlay)
+        {
+            ProjectsLayout.IsPaneOpen = false;
+        }
         await load.ConfigureAwait(true);
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+        {
+            if (_tabs.Active is { IsFiles: false, SessionId: null } active && active.Directory == directory &&
+                DetailsLayout.Visibility == Visibility.Visible && (ProjectsLayout.DisplayMode == SplitViewDisplayMode.Inline || !ProjectsLayout.IsPaneOpen))
+            {
+                DraftBox.Focus(FocusState.Programmatic);
+            }
+        });
     }
 
     private MenuFlyout ProjectMenu(LiveWorkspace live, string directory)

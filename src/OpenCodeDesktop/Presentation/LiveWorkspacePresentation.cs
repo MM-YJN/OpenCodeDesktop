@@ -52,3 +52,17 @@ internal sealed record ProjectListPresentation(string Name, string Path, bool Is
     internal string Label => (IsSelected ? "Selected project: " : "Project: ") + Name + "\n" + Path +
         (Error is null ? "" : "\n" + Error);
 }
+
+internal enum WorkspaceStartAction { None, Connect, AddProject, BrowseProjects, RetrySession }
+
+internal sealed record WorkspaceStartPresentation(string Title, string Message, WorkspaceStartAction Action, string Label)
+{
+    internal static WorkspaceStartPresentation From(bool connected, bool hasProjects, bool loading, string? error) =>
+        !connected ? new("Connect to OpenCode", "Choose a saved server or detect a local OpenCode service in Settings > Connections.",
+            WorkspaceStartAction.Connect, "Open Connections")
+        : loading ? new("Opening workspace…", "Loading projects and sessions.", WorkspaceStartAction.None, "")
+        : hasProjects ? new("Open a project", error ?? "Choose a session in Projects, start a draft or open Files from a project’s menu.",
+            WorkspaceStartAction.BrowseProjects, "Browse projects")
+        : new("Add your first project", error ?? "Choose a directory on the connected server to start a session or browse its files.",
+            WorkspaceStartAction.AddProject, "Add project");
+}

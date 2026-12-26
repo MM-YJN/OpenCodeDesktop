@@ -6,6 +6,30 @@ namespace OpenCodeDesktop.Presentation.Tests;
 public sealed class ConversationPresentationTests
 {
     [Fact]
+    public void AssistantFormattingPreservesLineBreaksAndLiteralCode()
+    {
+        AssistantRun[] runs = [.. AssistantText.Format("## Results\r\n- **Passed** `a**b`")];
+        Assert.Equal("Results\n•  Passed a**b", string.Concat(runs.Select(run => run.Text)));
+        Assert.Contains(new AssistantRun("Results", AssistantTextStyle.Heading), runs);
+        Assert.Contains(new AssistantRun("Passed", AssistantTextStyle.Strong), runs);
+        Assert.Contains(new AssistantRun("a**b", AssistantTextStyle.Code), runs);
+    }
+
+    [Fact]
+    public void PartialAssistantFormattingStaysReadableUntilTheDelimiterArrives()
+    {
+        const string partial = "Streaming **unfinished and `partial";
+        Assert.Equal(new AssistantRun(partial, AssistantTextStyle.Body), Assert.Single(AssistantText.Format(partial)));
+    }
+
+    [Fact]
+    public void DenseGeneratedOutputFallsBackToOneVerbatimRun()
+    {
+        string output = string.Concat(Enumerable.Repeat("- `x`\n", 600));
+        Assert.Equal(new AssistantRun(output, AssistantTextStyle.Body), Assert.Single(AssistantText.Format(output)));
+    }
+
+    [Fact]
     public void UserTextKeepsCodeFencesSelectableAndStructured()
     {
         ConversationEntry entry = ConversationPresentation.From(new HistoryMessage("1", "user",

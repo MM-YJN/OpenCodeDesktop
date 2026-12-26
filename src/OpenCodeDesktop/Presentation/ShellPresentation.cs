@@ -41,6 +41,7 @@ internal sealed record ComposerPresentation(
 
 internal static class ShellPresentation
 {
+    internal const string SendShortcutHint = "Ctrl+Enter to send";
     internal const string DisconnectedHint = "Open Connections to select a server.";
 
     internal static ShellStatusPresentation Connection(ActiveServer? active, ServerProfile? connecting, bool hasConnected)
@@ -83,7 +84,15 @@ internal static class ShellPresentation
             : state.Loading ? "Checking state"
             : state.Submission is not null ? (state.DeliveryUncertain ? "Delivery uncertain" : "Queued")
             : OutcomeLabel(state.Outcome);
-        return new(label, state.Status, "ShellIconPlay", tone);
+        string glyph = tone switch
+        {
+            ShellTone.Success => "ShellIconCheck",
+            ShellTone.Danger => "ShellIconError",
+            ShellTone.Warning => "ShellIconWarning",
+            ShellTone.Info => "ShellIconClock",
+            _ => "ShellIconPlay",
+        };
+        return new(label, state.Status, glyph, tone);
     }
 
     private static ShellTone OutcomeTone(string outcome) =>
@@ -159,7 +168,7 @@ internal static class ShellPresentation
         : state.Busy ? "Working. You can interrupt when the server supports it."
         : state.Stale ? "Live state is unavailable. Recover before sending."
         : state.Catalog.Models.Count == 0 || state.Catalog.Agents.Count == 0 ? "A usable model and agent are required."
-        : "Ctrl+Enter to send";
+        : SendShortcutHint;
 
     internal static SettingsSectionPresentation Section(int index) => index switch
     {

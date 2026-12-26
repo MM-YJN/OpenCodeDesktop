@@ -135,7 +135,8 @@ public sealed partial class WorkspaceView
         _expectedAgent = agentSelection?.Id;
         // Restore the list highlight without treating it as a user choice; content stands in for the removed placeholder.
         ModelList.SelectedItem = modelSelection;
-        ModelSelector.Content = modelSelection?.Name ?? "Model";
+        ModelLabel.Text = modelSelection?.Name ?? "Model";
+        ShellUi.Tooltip(ModelSelector, ModelLabel.Text);
         AgentSelector.SelectedItem = agentSelection;
         UpdateVariantSelector(state, modelSelection);
     }
@@ -160,7 +161,9 @@ public sealed partial class WorkspaceView
         if (_variantKey != variantKey)
         {
             _variantKey = variantKey;
+            VariantColumn.Width = variants.Count > 0 ? new GridLength(1.25, GridUnitType.Star) : new GridLength(0);
             VariantSelector.Visibility = variantItems.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            UpdateComposerLayout(ComposerToolbar.ActualWidth);
             VariantSelector.IsEnabled = _catalogSelectable && variantItems.Length > 0;
             VariantSelector.ItemsSource = variantItems;
         }
@@ -216,7 +219,8 @@ public sealed partial class WorkspaceView
 
         _expectedModel = model;
         _live?.RememberModelPreference(model, CurrentTask?.Variant);
-        ModelSelector.Content = model.Name;
+        ModelLabel.Text = model.Name;
+        ShellUi.Tooltip(ModelSelector, model.Name);
         UpdateVariantSelector(CurrentTask, model);
         if (_modelFlyoutOpen)
         {
@@ -268,7 +272,7 @@ public sealed partial class WorkspaceView
 
     private async Task SendTaskAsync()
     {
-        if (_live is not { } live)
+        if (_live is not { } live || !ShellPresentation.Composer(live, CurrentTask, DraftBox.Text).CanSend)
         {
             return;
         }

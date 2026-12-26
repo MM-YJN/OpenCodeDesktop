@@ -212,6 +212,8 @@ public sealed partial class ConnectionView : UserControl
             : _local.IsBusy ? "Checking" : "";
         LocalDetectionBadge.Foreground = _local.Detected is null ? ShellUi.Brush("ShellTextTertiaryBrush") : ShellUi.Brush("ShellConnectedBrush");
         LocalDetectionProgress.Visibility = _local.IsBusy ? Visibility.Visible : Visibility.Collapsed;
+        LocalDetectionBadge.Visibility = LocalDetectionBadge.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        DetectLocalButton.Content = _local.IsBusy ? "Checking…" : "Detect";
         DetectLocalButton.IsEnabled = !_local.IsBusy && !_connections.IsConnecting;
         AddLocalButton.Visibility = _local.Detected is null ? Visibility.Collapsed : Visibility.Visible;
         AddLocalButton.IsEnabled = _local.CanAdd;
@@ -226,7 +228,9 @@ public sealed partial class ConnectionView : UserControl
 
         AddServerButton.IsEnabled = !busy;
         ConnectingProgress.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        SwitchInformation.IsOpen = _connections.Active is not null && _connections.Profiles.Count > 1;
         RefreshResult();
+        ConnectionFeedback.Visibility = busy || ResultBar.IsOpen || SwitchInformation.IsOpen ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void RefreshResult()
@@ -261,14 +265,16 @@ public sealed partial class ConnectionView : UserControl
                 presentation.IsActive ? ShellTone.Success : presentation.IsConnecting ? ShellTone.Info : ShellTone.Neutral,
                 presentation.IsActive ? "ShellIconCheck" : presentation.IsConnecting ? "ShellIconClock" : null);
             TextBlock version = ShellUi.Part<TextBlock>(card, "Version");
-            version.Text = presentation.IsActive && _connections.Active is { } active ? "OpenCode " + active.Version : "";
+            version.Text = presentation.IsActive && _connections.Active is { } active ? active.Version : "";
             version.Visibility = version.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             Button select = ShellUi.Part<Button>(card, "Select");
-            select.Content = presentation.PrimaryActionLabel;
+            select.Content = presentation.IsConnecting ? "Connecting…" : presentation.PrimaryActionLabel;
+            select.IsEnabled = !busy;
             select.Style = ShellUi.Resource<Style>(presentation.IsActive ? "ShellSecondaryButtonStyle" : "ShellPrimaryButtonStyle");
             AutomationProperties.SetName(select, presentation.AutomationName);
             select.Click += (_, _) => ConnectOrPrompt(profile);
             Button disconnect = ShellUi.Part<Button>(card, "Disconnect");
+            disconnect.IsEnabled = !busy;
             disconnect.Visibility = presentation.IsActive ? Visibility.Visible : Visibility.Collapsed;
             disconnect.Click += (_, _) =>
             {
@@ -278,6 +284,7 @@ public sealed partial class ConnectionView : UserControl
                 Refresh();
             };
             Button more = ShellUi.Part<Button>(card, "More");
+            more.IsEnabled = !busy;
             more.Visibility = !presentation.IsActive && presentation.CanRemove ? Visibility.Visible : Visibility.Collapsed;
             AutomationProperties.SetName(more, "More actions for " + profile.Name);
             ShellUi.Tooltip(more, "More actions for " + profile.Name);

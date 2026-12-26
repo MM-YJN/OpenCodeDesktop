@@ -15,13 +15,29 @@
         <SplitView x:Name="ProjectsLayout" SizeChanged="ProjectsLayout_SizeChanged"
                    OpenPaneLength="{StaticResource ShellProjectsPanelWidth}" CompactPaneLength="0" DisplayMode="Inline">
             <SplitView.Pane>
-                <Grid Width="{StaticResource ShellProjectsPanelWidth}" Padding="12" Background="{ThemeResource ShellSidebarSurfaceBrush}">
+                <Grid Width="{StaticResource ShellProjectsPanelWidth}" Padding="{StaticResource ShellPanePadding}" Background="{ThemeResource ShellSidebarSurfaceBrush}"
+                      BorderThickness="{StaticResource ShellProjectsBorderThickness}" BorderBrush="{ThemeResource ShellDividerBrush}">
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <StackPanel Spacing="10">
-                        <Button x:Name="ServerSelector" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Style="{StaticResource ShellNavigationRowStyle}" AutomationProperties.Name="Switch server">
+                        <Button x:Name="ServerSelector" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Style="{StaticResource ShellNavigationRowStyle}" Background="{ThemeResource ShellCardSurfaceBrush}"
+                                BorderThickness="{StaticResource ShellHairlineThickness}" BorderBrush="{ThemeResource ShellBorderBrush}" AutomationProperties.Name="Switch server">
                             <TextBlock Text="Select server" Style="{StaticResource ShellBodyTextStyle}"/>
                         </Button>
-                        <Grid>
+                        <Grid x:Name="ProjectActions" ColumnSpacing="6" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <Button x:Name="NewDraftButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                    Style="{StaticResource ShellSecondaryButtonStyle}" Click="NewDraft_Click" AutomationProperties.Name="New session draft">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="{StaticResource ShellIconEdit}" Style="{StaticResource ShellIconTextStyle}"/>
+                                    <TextBlock Text="New session draft"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="SearchSessionsButton" Grid.Column="1" Style="{StaticResource ShellIconButtonStyle}"
+                                    Click="SearchSessions_ClickAsync" AutomationProperties.Name="Search sessions">
+                                <FontIcon Glyph="{StaticResource ShellIconSearch}" Style="{StaticResource ShellIconTextStyle}"/>
+                            </Button>
+                        </Grid>
+                        <Grid Padding="8,0,0,0">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <TextBlock Text="Projects" Style="{StaticResource ShellSubheadingTextStyle}" VerticalAlignment="Center" />
@@ -70,20 +86,46 @@
                     </StackPanel>
                 </Grid>
             </SplitView.Pane>
-            <Grid>
+            <Grid Background="{ThemeResource ShellContentSurfaceBrush}">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                 <Grid Background="{ThemeResource ShellSurfaceBrush}">
-                    <TabView x:Name="WorkspaceTabStrip" IsAddTabButtonVisible="False" CanDragTabs="False" CanReorderTabs="False" TabWidthMode="Equal" SelectionChanged="WorkspaceTabs_SelectionChangedAsync" TabCloseRequested="WorkspaceTabs_CloseRequestedAsync" AutomationProperties.Name="Workspace tabs"/>
+                    <TabView x:Name="WorkspaceTabStrip" Visibility="Collapsed" IsAddTabButtonVisible="False" CanDragTabs="False" CanReorderTabs="False" TabWidthMode="Equal" SelectionChanged="WorkspaceTabs_SelectionChangedAsync" TabCloseRequested="WorkspaceTabs_CloseRequestedAsync" AutomationProperties.Name="Workspace tabs"/>
                 </Grid>
                 <views:ProjectFilesView x:Name="FilesContent" Grid.Row="1" Visibility="Collapsed"/>
-                <StackPanel x:Name="NeutralState" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" Spacing="12" Visibility="Collapsed">
-                    <ProgressRing x:Name="NeutralLoading" IsActive="False" Width="32" Height="32" HorizontalAlignment="Center" Visibility="Collapsed"/>
-                    <TextBlock x:Name="NeutralWorkspace" Text="Choose a session or open Files from a project's menu." Style="{StaticResource ShellSecondaryTextStyle}"/>
-                    <Button x:Name="TabRetry" Content="Retry opening session" Click="TabRetry_ClickAsync" Visibility="Collapsed"/>
-                </StackPanel>
+                <ScrollViewer x:Name="NeutralState" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                              HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Visibility="Collapsed">
+                    <StackPanel MaxWidth="480" Margin="{StaticResource ShellContentPadding}" Spacing="{StaticResource ShellSpaceMedium}">
+                        <Grid x:Name="WorkspaceArtwork" Width="144" Height="100" HorizontalAlignment="Center" IsHitTestVisible="False"
+                              AutomationProperties.AccessibilityView="Raw">
+                            <Border Width="94" Height="66" Margin="0,0,24,18" Background="{ThemeResource ShellAccentSurfaceBrush}"
+                                    CornerRadius="{StaticResource ShellCornerRadiusLarge}" RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform><RotateTransform Angle="-10"/></Border.RenderTransform>
+                            </Border>
+                            <Border Width="96" Height="68" Margin="8,12,0,0" Background="{ThemeResource ShellElevatedSurfaceBrush}"
+                                    CornerRadius="{StaticResource ShellCornerRadiusLarge}" BorderThickness="2" BorderBrush="{ThemeResource ShellAccentTextBrush}">
+                                <Grid>
+                                    <Path Stroke="{ThemeResource ShellDividerBrush}" StrokeThickness="2" Data="M0,18 H92"/>
+                                    <Path Fill="{ThemeResource ShellAccentTextBrush}" Data="M10,8 h4 v4 h-4 Z M18,8 h4 v4 h-4 Z M26,8 h4 v4 h-4 Z"/>
+                                    <Path Stroke="{ThemeResource ShellAccentTextBrush}" StrokeThickness="3" StrokeLineJoin="Round"
+                                          Data="M18,32 L28,41 L18,50 M35,50 H54"/>
+                                </Grid>
+                            </Border>
+                            <Path Fill="{ThemeResource ShellAccentTextBrush}" Data="M120,0 Q122,16 138,18 Q122,20 120,36 Q118,20 102,18 Q118,16 120,0 Z M16,65 Q17,74 26,75 Q17,76 16,85 Q15,76 6,75 Q15,74 16,65 Z"/>
+                        </Grid>
+                        <ProgressRing x:Name="NeutralLoading" IsActive="False" Width="32" Height="32" HorizontalAlignment="Center" Visibility="Collapsed"/>
+                        <StackPanel Spacing="{StaticResource ShellSpaceSmall}">
+                            <TextBlock x:Name="NeutralTitle" Style="{StaticResource ShellTitleTextStyle}" TextAlignment="Center" AutomationProperties.HeadingLevel="Level1"/>
+                            <TextBlock x:Name="NeutralWorkspace" Style="{StaticResource ShellSecondaryTextStyle}" TextAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+                        </StackPanel>
+                        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="{StaticResource ShellSpaceSmall}">
+                            <Button x:Name="WorkspaceAction" Style="{StaticResource ShellPrimaryButtonStyle}" Click="WorkspaceAction_ClickAsync"/>
+                            <Button x:Name="RetryProject" Content="Retry" Style="{StaticResource ShellSecondaryButtonStyle}" Click="RetryWorkspace_ClickAsync" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
                 <views:PaneOnlySplitView Grid.Row="1" x:Name="DetailsLayout" PanePlacement="Right" CompactPaneLength="0" SizeChanged="DetailsLayout_SizeChanged">
                 <SplitView.Pane>
-                    <Grid x:Name="DetailsRegion">
+                    <Grid x:Name="DetailsRegion" Background="{ThemeResource ShellSidebarSurfaceBrush}" BorderBrush="{ThemeResource ShellDividerBrush}" BorderThickness="{StaticResource ShellInspectorBorderThickness}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <Thumb x:Name="DetailsGrip" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" DragDelta="DetailsGrip_DragDelta"
                                AutomationProperties.Name="Resize Details with Left and Right arrows" KeyDown="DetailsGrip_KeyDown" IsTabStop="True"/>
@@ -105,46 +147,43 @@
                         </Grid>
                     </Grid>
                 </SplitView.Pane>
-                <Grid x:Name="CentralWorkspace">
+                <Grid x:Name="CentralWorkspace" SizeChanged="CentralWorkspace_SizeChanged">
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <Border BorderBrush="{ThemeResource ShellBorderBrush}" BorderThickness="{StaticResource ShellHeaderBorderThickness}" Padding="{StaticResource ShellWorkspaceHeaderPadding}" Background="{ThemeResource ShellSurfaceBrush}">
+                    <Border BorderBrush="{ThemeResource ShellBorderBrush}" BorderThickness="{StaticResource ShellHeaderBorderThickness}" Padding="{StaticResource ShellWorkspaceHeaderPadding}">
                         <StackPanel Spacing="8">
-                            <Grid ColumnSpacing="8">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-
-                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
-                                    <Button x:Name="TerminalToggle" Style="{StaticResource ShellQuietButtonStyle}" IsEnabled="False" AutomationProperties.Name="Terminal unavailable" ToolTipService.ToolTip="Terminal is not available in this release">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon Glyph="&#xE756;" Style="{StaticResource ShellIconTextStyle}" />
-                                            <TextBlock Text="Terminal" Style="{StaticResource ShellBodyTextStyle}" />
-                                        </StackPanel>
-                                    </Button>
-                                    <Button x:Name="DetailsToggle" Style="{StaticResource ShellQuietButtonStyle}" Click="Details_Click" AutomationProperties.Name="Toggle Details">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon Glyph="&#xE8A0;" Style="{StaticResource ShellIconTextStyle}" />
-                                            <TextBlock Text="Details" Style="{StaticResource ShellBodyTextStyle}" />
-                                        </StackPanel>
-                                    </Button>
-                                    <Button x:Name="TaskMenuButton" Style="{StaticResource ShellIconButtonStyle}" Click="TaskMenu_Click" AutomationProperties.Name="Task diagnostics" ToolTipService.ToolTip="Refresh task state">
-                                        <FontIcon Glyph="&#xE712;" Style="{StaticResource ShellIconTextStyle}" />
-                                    </Button>
-                                </StackPanel>
-                            </Grid>
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <StackPanel Spacing="2">
-                                    <TextBlock x:Name="SessionTitle" Text="Workspace" Style="{StaticResource ShellHeadingTextStyle}" AutomationProperties.HeadingLevel="Level1" TextTrimming="CharacterEllipsis" MaxLines="2" />
-                                    <TextBlock x:Name="SessionPath" Text="No server connected · No session selected" Style="{StaticResource ShellSecondaryTextStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                                </StackPanel>
+                            <Grid ColumnSpacing="8" RowSpacing="2">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                <TextBlock x:Name="SessionTitle" Text="Workspace" Style="{StaticResource ShellHeadingTextStyle}" AutomationProperties.HeadingLevel="Level1"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="2" />
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                     <ProgressRing x:Name="TaskLoading" IsActive="False" Width="16" Height="16" />
                                     <Border x:Name="TaskStatusBadge" Style="{StaticResource ShellBadgeStyle}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <FontIcon x:Name="TaskStatusIcon" Glyph="&#xE768;" Style="{StaticResource ShellIconTextStyle}" FontSize="12" />
-                                            <TextBlock x:Name="TaskStatus" Text="No session selected" Style="{StaticResource ShellCaptionTextStyle}" TextWrapping="NoWrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                                            <TextBlock x:Name="TaskStatus" MaxWidth="150" TextTrimming="CharacterEllipsis" Text="No session selected" Style="{StaticResource ShellCaptionTextStyle}" TextWrapping="NoWrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                    <Button x:Name="TerminalToggle" Style="{StaticResource ShellQuietButtonStyle}" IsEnabled="False" AutomationProperties.Name="Terminal unavailable" ToolTipService.ToolTip="Terminal is not available in this release">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="&#xE756;" Style="{StaticResource ShellIconTextStyle}" />
+                                            <TextBlock x:Name="TerminalLabel" Text="Terminal" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="DetailsToggle" Style="{StaticResource ShellQuietButtonStyle}" Click="Details_Click" AutomationProperties.Name="Toggle Details" ToolTipService.ToolTip="Show or hide session details">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="&#xE8A0;" Style="{StaticResource ShellIconTextStyle}" />
+                                            <TextBlock x:Name="DetailsLabel" Text="Details" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="TaskMenuButton" Style="{StaticResource ShellIconButtonStyle}" Click="TaskMenu_Click" AutomationProperties.Name="Task diagnostics" ToolTipService.ToolTip="Task and session actions">
+                                        <FontIcon Glyph="&#xE712;" Style="{StaticResource ShellIconTextStyle}" />
+                                    </Button>
+                                </StackPanel>
+                                <TextBlock x:Name="SessionPath" Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource ShellCaptionTextStyle}"
+                                           TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" IsTextSelectionEnabled="True"/>
                             </Grid>
                             <StackPanel x:Name="StatusBanners" Spacing="8">
                                 <Border x:Name="RecoveryBanner" Visibility="Collapsed" Style="{StaticResource ShellBannerStyle}" Background="{ThemeResource ShellWarningSurfaceBrush}" BorderBrush="{ThemeResource ShellWarningBrush}">
@@ -176,7 +215,7 @@
                     </Border>
                     <Grid Grid.Row="1">
                         <ScrollViewer x:Name="ConversationScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsTabStop="True" AutomationProperties.Name="Conversation history" ViewChanged="ConversationScroll_ViewChanged">
-                            <StackPanel x:Name="Conversation" Padding="20,24" Spacing="20" MaxWidth="{StaticResource ShellContentMaximumWidth}" HorizontalAlignment="Center">
+                            <StackPanel x:Name="Conversation" Width="{x:Bind ConversationScroll.ViewportWidth, Mode=OneWay}" Padding="20,20" Spacing="20" MaxWidth="{StaticResource ShellContentMaximumWidth}" HorizontalAlignment="Center">
                                 <ContentControl x:Name="ConversationStateHost" HorizontalContentAlignment="Stretch" />
                                 <StackPanel x:Name="ConversationHistoryActions" HorizontalAlignment="Center" />
                                 <StackPanel x:Name="ConversationEntries" Spacing="20" />
@@ -216,13 +255,21 @@
                                         <StackPanel x:Name="AttachmentList" Orientation="Horizontal" Spacing="4" />
                                     </ScrollViewer>
                                     <TextBlock x:Name="AttachmentFeedback" Style="{StaticResource ShellCaptionTextStyle}" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
-                                    <TextBox x:Name="DraftBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="68" MaxHeight="180" BorderThickness="0" Background="Transparent" Padding="4,2"
-                                             PlaceholderText="Describe a task…" AutomationProperties.Name="Task request. Control Enter to send. Draft retained." />
-                                    <Grid x:Name="ComposerToolbar" ColumnSpacing="8">
+                                    <TextBox x:Name="DraftBox" GotFocus="DraftBox_FocusChanged" LostFocus="DraftBox_FocusChanged" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="68" MaxHeight="180" BorderThickness="0" Background="Transparent" Padding="4,2"
+                                             PlaceholderText="Describe a task or ask a question…" AutomationProperties.Name="Task request. Control Enter to send. Draft retained." />
+                                    <Border Style="{StaticResource ShellDividerStyle}" />
+                                    <Grid x:Name="ComposerToolbar" SizeChanged="ComposerToolbar_SizeChanged" ColumnSpacing="8">
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                            <ComboBox x:Name="AgentSelector" MinWidth="120" PlaceholderText="Agent" AutomationProperties.Name="Agent" />
-                                            <DropDownButton x:Name="ModelSelector" MinWidth="150" AutomationProperties.Name="Model" AllowFocusOnInteraction="True">
+                                        <Grid x:Name="TaskOptions" VerticalAlignment="Center">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="1*" MaxWidth="128"/>
+                                                <ColumnDefinition Width="2*" MaxWidth="280"/>
+                                                <ColumnDefinition x:Name="VariantColumn" Width="0" MaxWidth="144"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox x:Name="AgentSelector" HorizontalAlignment="Stretch" MinWidth="0" Margin="0,0,6,0" PlaceholderText="Agent" AutomationProperties.Name="Agent" />
+                                            <DropDownButton x:Name="ModelSelector" Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" MinWidth="0" AutomationProperties.Name="Model" AllowFocusOnInteraction="True">
+                                                <TextBlock x:Name="ModelLabel" Text="Model" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                                 <DropDownButton.Flyout>
                                                     <Flyout x:Name="ModelFlyout" Opened="ModelFlyout_Opened" Closed="ModelFlyout_Closed">
                                                         <StackPanel Spacing="4" MinWidth="260">
@@ -248,27 +295,27 @@
                                                     </Flyout>
                                                 </DropDownButton.Flyout>
                                             </DropDownButton>
-                                            <ComboBox x:Name="VariantSelector" MinWidth="140" PlaceholderText="Reasoning Effort" Visibility="Collapsed" AutomationProperties.Name="Reasoning effort" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                            <ComboBox x:Name="VariantSelector" Grid.Column="2" Margin="6,0,0,0" HorizontalAlignment="Stretch" MinWidth="0" MaxWidth="144" PlaceholderText="Reasoning Effort" Visibility="Collapsed" AutomationProperties.Name="Reasoning effort" />
+                                        </Grid>
+                                        <StackPanel x:Name="TaskActions" Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
                                             <Button x:Name="AttachLocal" Click="AttachLocal_ClickAsync" AutomationProperties.AutomationId="AttachLocal" AutomationProperties.Name="Attach local text file, up to four files, 256 KiB each" ToolTipService.ToolTip="Attach local text file · Up to four UTF-8 text files, 256 KiB each. Local content is captured when attached; server references are read when submitted." Style="{StaticResource ShellQuietButtonStyle}">
                                                 <FontIcon Glyph="&#xE723;" FontSize="14" />
                                             </Button>
                                             <Button x:Name="StopButton" Style="{StaticResource ShellSecondaryButtonStyle}" Click="StopTask_ClickAsync" Visibility="Collapsed" AutomationProperties.Name="Interrupt task">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <FontIcon Glyph="&#xE71A;" Style="{StaticResource ShellIconTextStyle}" FontSize="14" />
-                                                    <TextBlock Text="Interrupt" Style="{StaticResource ShellBodyTextStyle}" />
+                                                    <TextBlock Text="Interrupt" />
                                                 </StackPanel>
                                             </Button>
-                                            <Button x:Name="SendButton" Style="{StaticResource ShellPrimaryButtonStyle}" Click="SendTask_ClickAsync" IsEnabled="False" AutomationProperties.Name="Send task">
+                                            <Button x:Name="SendButton" Style="{StaticResource ShellPrimaryButtonStyle}" Click="SendTask_ClickAsync" IsEnabled="False" AutomationProperties.Name="Send task" ToolTipService.ToolTip="Send task (Ctrl+Enter)">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <FontIcon Glyph="&#xE724;" Style="{StaticResource ShellIconTextStyle}" FontSize="14" />
-                                                    <TextBlock Text="Send" Style="{StaticResource ShellBodyTextStyle}" />
+                                                    <TextBlock Text="Send" FontWeight="SemiBold" />
                                                 </StackPanel>
                                             </Button>
                                         </StackPanel>
                                     </Grid>
-                                    <TextBlock x:Name="ComposerHint" Style="{StaticResource ShellCaptionTextStyle}" Visibility="Collapsed" />
+                                    <TextBlock x:Name="ComposerHint" AutomationProperties.LiveSetting="Polite" Style="{StaticResource ShellCaptionTextStyle}" Visibility="Collapsed" />
                                     <TextBlock x:Name="CatalogNotice" Style="{StaticResource ShellTertiaryTextStyle}" Visibility="Collapsed" />
                                 </StackPanel>
                             </Border>

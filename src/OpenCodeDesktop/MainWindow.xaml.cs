@@ -44,6 +44,7 @@ public sealed partial class MainWindow : Window
         ShellContentHost.Children.Add(_workspaceView);
         ShellContentHost.Children.Add(_settingsView);
         _settingsView.Visibility = Visibility.Collapsed;
+        _workspaceView.ConnectionsRequested += (_, _) => ShowConnectionSettings();
         _workspaceView.SettingsRequested += (_, _) => ShowSettings(true);
         _workspaceView.ProjectsPaneChanged += WorkspaceView_PaneChanged;
         _settingsView.ReturnRequested += (_, _) => ShowSettings(false);
@@ -136,6 +137,7 @@ public sealed partial class MainWindow : Window
         var targets = ShellPresentation.Attention(_liveWorkspace);
         int count = targets.Sum(target => target.Count);
         AttentionText.Text = count == 0 ? "No pending requests" : "Needs attention: " + count;
+        AttentionIcon.Glyph = ShellUi.Glyph(count == 0 ? "ShellIconCheck" : "ShellIconWarning");
         AttentionIcon.Foreground = count == 0 ? ShellUi.Brush("ShellTextSecondaryBrush") : ShellUi.Brush("ShellWarningBrush");
         AttentionButton.IsEnabled = count > 0;
         AutomationProperties.SetName(AttentionButton, count == 0 ? "Attention: no pending requests" : "Attention: " + count + " pending requests");
@@ -269,7 +271,9 @@ public sealed partial class MainWindow : Window
     private async void RestoreRetry_ClickAsync(object sender, RoutedEventArgs args) => await _persistence.RetryAsync().ConfigureAwait(true);
     private void SaveRetry_Click(object sender, RoutedEventArgs args) => _persistence.RetrySave();
     private async void SettingsReset_ClickAsync(object sender, RoutedEventArgs args) => await _persistence.ResetAsync().ConfigureAwait(true);
-    private void Connections_Click(object sender, RoutedEventArgs args)
+    private void Connections_Click(object sender, RoutedEventArgs args) => ShowConnectionSettings();
+
+    private void ShowConnectionSettings()
     {
         ShowSettings(true);
         _settingsView.ShowConnectionsSection();

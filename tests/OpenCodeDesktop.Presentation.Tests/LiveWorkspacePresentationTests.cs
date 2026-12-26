@@ -7,6 +7,25 @@ namespace OpenCodeDesktop.Presentation.Tests;
 public sealed class LiveWorkspacePresentationTests
 {
     [Fact]
+    public void StartActionsReflectAvailableWorkspaceAndPreserveProjectErrors()
+    {
+        var disconnected = WorkspaceStartPresentation.From(false, true, false, "Previous server error");
+        Assert.Equal(WorkspaceStartAction.Connect, disconnected.Action);
+        Assert.Contains("Settings > Connections", disconnected.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("Previous server", disconnected.Message, StringComparison.Ordinal);
+
+        var loading = WorkspaceStartPresentation.From(true, false, true, null);
+        Assert.Equal(WorkspaceStartAction.None, loading.Action);
+        Assert.Empty(loading.Label);
+
+        var empty = WorkspaceStartPresentation.From(true, false, false, null);
+        Assert.Equal(WorkspaceStartAction.AddProject, empty.Action);
+        var projects = WorkspaceStartPresentation.From(true, true, false, "Directory not found");
+        Assert.Equal(WorkspaceStartAction.BrowseProjects, projects.Action);
+        Assert.Equal("Directory not found", projects.Message);
+    }
+
+    [Fact]
     public async Task ProjectListShowsNamesFullServerPathsSelectionErrorsAndEmptyState()
     {
         Service service = new();

@@ -10,6 +10,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 
 using OpenCodeDesktop.Core.Workspaces;
+using OpenCodeDesktop.Presentation;
 
 using Windows.System;
 using Windows.UI.Core;
@@ -163,6 +164,7 @@ public sealed partial class WorkspaceView
         try
         {
             WorkspaceTab[] tabs = _tabs.OpenTabs.ToArray();
+            WorkspaceTabStrip.Visibility = tabs.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             foreach (TabViewItem item in WorkspaceTabStrip.TabItems.Cast<TabViewItem>().ToArray())
             {
                 if (!tabs.Any(t => Equals(item.Tag, t.Key)))
@@ -231,13 +233,25 @@ public sealed partial class WorkspaceView
          !_tabNavigation && !live.HistoryLoaded && live.Location?.Directory == active.Directory &&
          (active.SessionId == live.SelectedSessionId || _sendingDraft && active.SessionId is null));
 
-    private void SetNeutralLoading(bool active)
+    private WorkspaceStartAction _startAction;
+
+    private void ShowStartState(WorkspaceStartPresentation state, bool retryProject = false)
     {
-        NeutralLoading.IsActive = active;
-        NeutralLoading.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+        bool loading = state.Action == WorkspaceStartAction.None;
+        NeutralLoading.IsActive = loading;
+        NeutralLoading.Visibility = loading ? Visibility.Visible : Visibility.Collapsed;
+        WorkspaceArtwork.Visibility = loading ? Visibility.Collapsed : Visibility.Visible;
+        NeutralTitle.Text = state.Title;
+        NeutralWorkspace.Text = state.Message;
+        _startAction = state.Action;
+        WorkspaceAction.Content = state.Label;
+        WorkspaceAction.Visibility = loading ? Visibility.Collapsed : Visibility.Visible;
+        RetryProject.Visibility = retryProject ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>Show the in-tab "Opening session…" state while the active tab's navigation load runs, or retry guidance after a failed open.</summary>
+    private void ShowSessionLoading() =>
+        ShowStartState(new("Opening session…", "Loading conversation and task state.", WorkspaceStartAction.None, ""));
+
     private void PresentNeutralState(bool session, bool files)
     {
         if (_sessionTabOpening is { } opening && (_tabNavigation || _tabs.Active != opening || _live?.IsLoading != true))
@@ -245,17 +259,46 @@ public sealed partial class WorkspaceView
             _sessionTabOpening = null;
         }
 
-        bool openingSession = !session && !files && _live is { } live && TabPresentsSessionLoad(live);
-        bool failedSession = !session && !files && _tabs.Active is { IsFiles: false } && !_tabNavigation && _live?.IsLoading == false;
-        SetNeutralLoading(openingSession);
-        TabRetry.Visibility = failedSession ? Visibility.Visible : Visibility.Collapsed;
-        if (openingSession) { NeutralWorkspace.Text = "Opening session…"; }
-        else if (failedSession) { NeutralWorkspace.Text = _live?.Error ?? "This session could not be opened. Retry or choose another workspace tab."; }
-        else if (_tabs.Active is null) { NeutralWorkspace.Text = "Choose a session or open Files from a project's menu."; }
+        if (session || files || _live is not { } live)
+        {
+            NeutralLoading.IsActive = false;
+            return;
+        }
+
+        if (_tabNavigation || TabPresentsSessionLoad(live))
+        {
+            ShowSessionLoading();
+        }
+        else if (_tabs.Active is { IsFiles: false } && !live.IsLoading)
+        {
+            ShowStartState(new("Couldn’t open session", live.Error ?? "Try again or choose another session.",
+                WorkspaceStartAction.RetrySession, "Retry opening session"));
+        }
+        else
+        {
+            ShowStartState(WorkspaceStartPresentation.From(live.IsConnected, live.Projects.Count > 0, live.IsLoading, live.Error),
+                live.IsConnected && live.CanRetry && live.Error is not null);
+        }
+    }
+
+    private void UpdateProjectActions()
+    {
+        string? directory = _tabs.Active?.Directory ?? _live?.Location?.Directory;
+        bool listed = directory is not null && _live is { IsConnected: true } live &&
+            live.Projects.Any(project => project.Location.Directory == directory);
+        ProjectActions.Visibility = listed ? Visibility.Visible : Visibility.Collapsed;
+        NewDraftButton.IsEnabled = SearchSessionsButton.IsEnabled = listed && _live?.IsLoading == false && !_tabNavigation;
+        if (!Equals(ProjectActions.Tag, directory))
+        {
+            ProjectActions.Tag = directory;
+            ShellUi.Tooltip(NewDraftButton, "New session draft in " + directory);
+            ShellUi.Tooltip(SearchSessionsButton, "Search sessions in " + directory);
+        }
     }
 
     private void ApplyWorkspaceMode()
     {
+        UpdateProjectActions();
         bool session = !_tabNavigation && _tabs.Active is { IsFiles: false } active &&
             _live?.Location?.Directory == active.Directory &&
             // A draft tab stays the active workspace while the session it created catches up.
@@ -365,12 +408,12 @@ public sealed partial class WorkspaceView
         _sessionNavigationPending = false;
         long generation = ++_tabGeneration;
         _tabNavigation = true;
+        UpdateProjectActions();
         RenderTabStrip();
         // Do not present the previous session as the target while server ownership is validated.
         DetailsLayout.Visibility = Visibility.Collapsed;
         FilesContent.Visibility = Visibility.Collapsed;
-        NeutralWorkspace.Text = "Opening session…";
-        SetNeutralLoading(true);
+        ShowSessionLoading();
         NeutralState.Visibility = Visibility.Visible;
         try
         {
@@ -389,8 +432,6 @@ public sealed partial class WorkspaceView
             {
                 _tabNavigation = false;
                 _sessionNavigationPending = false;
-                NeutralWorkspace.Text = "Choose a session or open Files from a project's menu.";
-                SetNeutralLoading(false);
                 RenderLive();
                 if (DraftBox.IsEnabled && DetailsLayout.Visibility == Visibility.Visible)
                 {
@@ -406,9 +447,24 @@ public sealed partial class WorkspaceView
 
     private readonly Dictionary<WorkspaceTabKey, ProjectLocation> _fileTabLocations = [];
 
-    private async void TabRetry_ClickAsync(object sender, RoutedEventArgs args)
+    private async void WorkspaceAction_ClickAsync(object sender, RoutedEventArgs args)
     {
-        if (_tabs.Active is { } key) { await ActivateWorkspaceTabAsync(key).ConfigureAwait(true); }
+        switch (_startAction)
+        {
+            case WorkspaceStartAction.Connect:
+                ConnectionsRequested?.Invoke(this, EventArgs.Empty);
+                break;
+            case WorkspaceStartAction.AddProject:
+                await ShowAddProjectDialogAsync().ConfigureAwait(true);
+                break;
+            case WorkspaceStartAction.BrowseProjects:
+                ProjectsLayout.IsPaneOpen = true;
+                DispatcherQueue.TryEnqueue(() => ProjectTree.Focus(FocusState.Keyboard));
+                break;
+            case WorkspaceStartAction.RetrySession when _tabs.Active is { } key:
+                await ActivateWorkspaceTabAsync(key).ConfigureAwait(true);
+                break;
+        }
     }
 
     private async void WorkspaceTabs_CloseRequestedAsync(TabView sender, TabViewTabCloseRequestedEventArgs args)

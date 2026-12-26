@@ -81,7 +81,7 @@ public sealed partial class WorkspaceView
         ProjectWorkspaceTabs(live);
         OpenProjectState(live);
         SessionTitle.Text = presentation.Title;
-        SessionPath.Text = presentation.Path.Replace("\n", " · ");
+        SessionPath.Text = presentation.Path.Replace("\n", " · ", StringComparison.Ordinal);
         ShellUi.Tooltip(SessionTitle, presentation.Title);
         ShellUi.Tooltip(SessionPath, presentation.Path);
         AutomationProperties.SetName(ConversationScroll, "Conversation history for " + presentation.Title);
@@ -166,7 +166,6 @@ public sealed partial class WorkspaceView
         {
             _composerProjection = projection;
             ComposerHint.Text = composer.Hint;
-            ComposerHint.Visibility = Visibility.Visible;
             ComposerHint.Foreground = composer.IsBusy ? ShellUi.Brush("ShellAccentBrush") : ShellUi.Brush("ShellTextTertiaryBrush");
             ComposerChips.Children.Clear();
             if (composer.QueueLabel is { } queue)
@@ -187,10 +186,15 @@ public sealed partial class WorkspaceView
             ComposerChips.Visibility = ComposerChips.Children.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        ComposerHint.Visibility = _compactConversation ? Visibility.Collapsed : Visibility.Visible;
+        UpdateComposerHintVisibility(DetailsLayout.ActualHeight);
         SendButton.IsEnabled = composer.CanSend;
         bool showStop = CurrentTask is { Active: true } or { Busy: true } or { Stopping: true };
-        StopButton.Visibility = showStop ? Visibility.Visible : Visibility.Collapsed;
+        Visibility stopVisibility = showStop ? Visibility.Visible : Visibility.Collapsed;
+        if (StopButton.Visibility != stopVisibility)
+        {
+            StopButton.Visibility = stopVisibility;
+            UpdateComposerLayout(ComposerToolbar.ActualWidth);
+        }
         StopButton.IsEnabled = composer.CanStop;
         DraftBox.IsEnabled = live.IsConnected;
     }

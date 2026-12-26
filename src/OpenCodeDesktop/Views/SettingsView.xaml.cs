@@ -53,7 +53,7 @@ public sealed partial class SettingsView : UserControl
 
     public void ShowConnections(ServerProfile? profile)
     {
-        SelectSection(0);
+        NavigateToSection(0, animated: false);
         _connectionsView.ConnectOrPrompt(profile);
         DispatcherQueue.TryEnqueue(() => _connectionsView.FocusInitial());
     }
@@ -75,9 +75,15 @@ public sealed partial class SettingsView : UserControl
     private void NavigateToSection(int index, bool animated)
     {
         SelectSection(index);
-        _navigating = true;
         DispatcherQueue.TryEnqueue(() =>
-            SectionsScroll.ChangeView(null, SectionTop(_sections[index]), null, disableAnimation: !animated));
+        {
+            double target = index == 0 ? 0 : Math.Clamp(SectionTop(_sections[index]) - 16, 0, SectionsScroll.ScrollableHeight);
+            _navigating = Math.Abs(SectionsScroll.VerticalOffset - target) > 0.5;
+            if (_navigating)
+            {
+                SectionsScroll.ChangeView(null, target, null, disableAnimation: !animated);
+            }
+        });
     }
 
     private void SectionsScroll_ViewChanged(object? sender, ScrollViewerViewChangedEventArgs args)
@@ -87,7 +93,6 @@ public sealed partial class SettingsView : UserControl
             if (!args.IsIntermediate)
             {
                 _navigating = false;
-                SyncSelectionWithScroll();
             }
 
             return;
@@ -156,14 +161,11 @@ public sealed partial class SettingsView : UserControl
         SettingsSectionPresentation section = ShellPresentation.Section(index);
         host.Children.Clear();
 
-        TextBlock heading = ShellUi.Text(section.Title, "ShellTitleTextStyle");
+        TextBlock heading = ShellUi.Text(section.Title, "ShellHeadingTextStyle");
         ShellUi.Heading(heading);
         host.Children.Add(heading);
 
-        StackPanel body = ShellUi.Stack(8);
-        body.Children.Add(ShellUi.Icon("ShellIconInfo", null, ShellUi.Brush("ShellTextSecondaryBrush")));
-        body.Children.Add(ShellUi.Text(section.Description, "ShellSecondaryTextStyle", TextWrapping.Wrap));
-        host.Children.Add(ShellUi.Card(body, "ShellSubtleCardStyle"));
+        host.Children.Add(ShellUi.Text(section.Description, "ShellSecondaryTextStyle", TextWrapping.Wrap));
     }
 
     private void Return_Click(object sender, RoutedEventArgs args) => ReturnRequested?.Invoke(this, EventArgs.Empty);
