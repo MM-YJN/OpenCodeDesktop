@@ -3,7 +3,7 @@ using OpenCodeDesktop.Presentation;
 
 namespace OpenCodeDesktop.Presentation.Tests;
 
-public sealed class LiveTaskPresentationTests
+public sealed partial class LiveTaskPresentationTests
 {
     [Fact]
     public async Task RecoveryShowsRetryOrReconnectSeparatelyFromLastRunningTask()
@@ -96,6 +96,8 @@ public sealed class LiveTaskPresentationTests
         public Task<TaskForm> FormAsync(string id, string formId, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task ReplyFormAsync(string id, string formId, IReadOnlyDictionary<string, object> answer, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task CancelFormAsync(string id, string formId, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task UpdateDeliveryAsync(string id, string inputId, InputDelivery delivery, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task CancelInputAsync(string id, string inputId, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<ProjectLocation> ResolveAsync(string directory, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task ValidateDirectoryAsync(string directory, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<WorkspacePage<WorkspaceSession>> SessionsAsync(string directory, string? cursor, CancellationToken cancellationToken) => throw new NotSupportedException();

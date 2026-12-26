@@ -13,7 +13,8 @@ public sealed partial class OpenCodeTaskConnectionTests
     public async Task FourMaximumInlineFilesCanBeAdmittedAndReconciledFromInbox()
     {
         string content = Convert.ToBase64String(Encoding.UTF8.GetBytes(new string('A', PromptAttachment.MaximumBytes)));
-        var input = new { id = "msg_large", sessionID = "s", files = Enumerable.Range(0, 4).Select(i => new { data = content, mime = "text/plain", name = i + ".txt", source = new { type = "inline" } }) };
+        var files = Enumerable.Range(0, 4).Select(i => new { data = content, mime = "text/plain", name = i + ".txt", source = new { type = "inline" } });
+        var input = new { id = "msg_large", sessionID = "s", type = "user", time = new { created = 1 }, delivery = "steer", payload = new { text = "", files } };
         string admitted = JsonSerializer.Serialize(new { data = input });
         string inbox = JsonSerializer.Serialize(new { data = new[] { input } });
         using HttpClient client = new(new Handler((request, _) => Task.FromResult(Json(request.RequestUri!.AbsolutePath switch
@@ -28,7 +29,10 @@ public sealed partial class OpenCodeTaskConnectionTests
         PromptAttachment file = PromptAttachment.Local("large.txt", "local", Encoding.UTF8.GetBytes(new string('A', PromptAttachment.MaximumBytes)));
         await api.SubmitAsync("s", new TaskSubmission("msg_large", "") { Files = [file, file, file, file] }, TestContext.Current.CancellationToken);
         TaskSnapshot snapshot = await api.TaskSnapshotAsync("s", TestContext.Current.CancellationToken);
-        Assert.Equal("msg_large", Assert.Single(snapshot.Inbox));
+        QueuedInput queued = Assert.Single(snapshot.Inbox);
+        Assert.Equal("msg_large", queued.Id);
+        Assert.True(queued.IsSupported);
+        Assert.Equal(4, queued.FileNames.Count);
     }
 
     [Fact]

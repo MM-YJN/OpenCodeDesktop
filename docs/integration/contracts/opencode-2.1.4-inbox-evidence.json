@@ -1,0 +1,1059 @@
+{
+  "events": [
+    {
+      "id": "evt_2b0fcb6910012J1JTzMJQDtRn9",
+      "created": 1798265681553,
+      "type": "session.inbox.enqueued",
+      "location": {
+        "directory": "<isolated-root>\\workspace"
+      },
+      "data": {
+        "inboxID": "msg_wi020_files",
+        "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "item": {
+          "type": "user",
+          "payload": {
+            "text": "Review these notes\n第二行",
+            "files": [
+              {
+                "data": "Rml4dHVyZQ==",
+                "mime": "text/plain",
+                "source": {
+                  "type": "uri",
+                  "uri": "file:///<isolated-root>/workspace/sample.txt"
+                },
+                "name": "sample.txt"
+              },
+              {
+                "data": "SGk=",
+                "mime": "text/plain",
+                "source": {
+                  "type": "inline"
+                },
+                "name": "inline.txt"
+              }
+            ]
+          },
+          "delivery": "steer"
+        }
+      },
+      "durable": {
+        "aggregateID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "seq": 2,
+        "version": 1
+      }
+    },
+    {
+      "id": "evt_2b0fcb69e001YdeOMxC7qYzwZv",
+      "created": 1798265681566,
+      "type": "session.inbox.enqueued",
+      "location": {
+        "directory": "<isolated-root>\\workspace"
+      },
+      "data": {
+        "inboxID": "msg_wi020_task",
+        "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "item": {
+          "type": "user",
+          "payload": {
+            "text": "WI007:stall"
+          },
+          "delivery": "queue"
+        }
+      },
+      "durable": {
+        "aggregateID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "seq": 3,
+        "version": 1
+      }
+    },
+    {
+      "id": "evt_2b0fcb6b7001ohIsm98wENnTme",
+      "created": 1798265681591,
+      "type": "session.inbox.delivery.changed",
+      "data": {
+        "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "inboxID": "msg_wi020_files",
+        "delivery": "queue"
+      },
+      "durable": {
+        "aggregateID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "seq": 4,
+        "version": 1
+      }
+    },
+    {
+      "id": "evt_2b0fcb6d60017V2kVm8FJpyZnF",
+      "created": 1798265681622,
+      "type": "session.inbox.enqueued",
+      "location": {
+        "directory": "<isolated-root>\\workspace"
+      },
+      "data": {
+        "inboxID": "msg_wi020_text",
+        "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "item": {
+          "type": "user",
+          "payload": {
+            "text": "Original"
+          },
+          "delivery": "steer"
+        }
+      },
+      "durable": {
+        "aggregateID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "seq": 5,
+        "version": 1
+      }
+    },
+    {
+      "id": "evt_2b0fcb6dc00112i5B5nqXW50gQ",
+      "created": 1798265681628,
+      "type": "session.inbox.delivery.changed",
+      "data": {
+        "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "inboxID": "msg_wi020_text",
+        "delivery": "queue"
+      },
+      "durable": {
+        "aggregateID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "seq": 6,
+        "version": 1
+      }
+    },
+    {
+      "id": "evt_2b0fcb6e600107BCO24G97z5Ht",
+      "created": 1798265681638,
+      "type": "session.inbox.cancelled",
+      "data": {
+        "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "inboxID": "msg_wi020_text"
+      },
+      "durable": {
+        "aggregateID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "seq": 7,
+        "version": 1
+      }
+    },
+    {
+      "id": "evt_2b0fcb6ee001lf1wLod50cEY7E",
+      "created": 1798265681646,
+      "type": "session.inbox.enqueued",
+      "location": {
+        "directory": "<isolated-root>\\workspace"
+      },
+      "data": {
+        "inboxID": "msg_wi020_extra",
+        "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "item": {
+          "type": "user",
+          "payload": {
+            "text": "Read-only",
+            "metadata": {
+              "kind": "fixture"
+            }
+          },
+          "delivery": "queue"
+        }
+      },
+      "durable": {
+        "aggregateID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "seq": 8,
+        "version": 1
+      }
+    },
+    {
+      "id": "evt_2b0fcb6ff001DzZab5cgtA4hoS",
+      "created": 1798265681663,
+      "type": "session.inbox.cancelled",
+      "data": {
+        "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "inboxID": "msg_wi020_extra"
+      },
+      "durable": {
+        "aggregateID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "seq": 9,
+        "version": 1
+      }
+    },
+    {
+      "id": "evt_2b0fcb70c0016mDvv3361Il7Q8",
+      "created": 1798265681676,
+      "type": "session.inbox.delivery.changed",
+      "data": {
+        "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "inboxID": "msg_wi020_task",
+        "delivery": "steer"
+      },
+      "durable": {
+        "aggregateID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "seq": 10,
+        "version": 1
+      }
+    },
+    {
+      "id": "evt_2b0fcb7220018GT4v4b0l0I2Z9",
+      "created": 1798265681698,
+      "type": "session.inbox.delivered",
+      "location": {
+        "directory": "<isolated-root>\\workspace"
+      },
+      "data": {
+        "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "inboxID": "msg_wi020_task"
+      },
+      "durable": {
+        "aggregateID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "seq": 13,
+        "version": 1
+      }
+    },
+    {
+      "id": "evt_2b0fcb7fb001zdUqYVYFB7Eznq",
+      "created": 1798265681915,
+      "type": "session.inbox.enqueued",
+      "location": {
+        "directory": "<isolated-root>\\workspace"
+      },
+      "data": {
+        "inboxID": "msg_wi020_cancel",
+        "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "item": {
+          "type": "user",
+          "payload": {
+            "text": "Pending"
+          },
+          "delivery": "queue"
+        }
+      },
+      "durable": {
+        "aggregateID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "seq": 16,
+        "version": 1
+      }
+    },
+    {
+      "id": "evt_2b0fcb805001NIu9pmZukE7Hh9",
+      "created": 1798265681925,
+      "type": "session.inbox.cancelled",
+      "data": {
+        "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "inboxID": "msg_wi020_cancel"
+      },
+      "durable": {
+        "aggregateID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+        "seq": 17,
+        "version": 1
+      }
+    }
+  ],
+  "executableSha256": "B12B0613E9B4A491E5B12D90A5E9BBAE6D261FE9688C82BF73125A036963D399",
+  "unobserved": [
+    "Atomic delivery during the HTTP write, synthetic/compaction/move edits",
+    "Remote host and POSIX runtime"
+  ],
+  "version": "2.1.4",
+  "cases": {
+    "create": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": {
+          "id": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+          "projectID": "db7174fdf5a203c247152761025ff25dc95c8908",
+          "cost": 0,
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "time": {
+            "created": 1798265680934,
+            "updated": 1798265680934
+          },
+          "title": "Inbox fixture",
+          "location": {
+            "directory": "<isolated-root>\\workspace"
+          }
+        }
+      }
+    },
+    "model": {
+      "status": 204,
+      "contentType": "",
+      "challenge": "",
+      "retryAfter": "",
+      "body": ""
+    },
+    "parkSteer": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": {
+          "id": "msg_wi020_files",
+          "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+          "time": {
+            "created": 1798265681553
+          },
+          "type": "user",
+          "payload": {
+            "text": "Review these notes\n第二行",
+            "files": [
+              {
+                "data": "Rml4dHVyZQ==",
+                "mime": "text/plain",
+                "source": {
+                  "type": "uri",
+                  "uri": "file:///<isolated-root>/workspace/sample.txt"
+                },
+                "name": "sample.txt"
+              },
+              {
+                "data": "SGk=",
+                "mime": "text/plain",
+                "source": {
+                  "type": "inline"
+                },
+                "name": "inline.txt"
+              }
+            ]
+          },
+          "delivery": "steer"
+        }
+      }
+    },
+    "parkQueue": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": {
+          "id": "msg_wi020_task",
+          "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+          "time": {
+            "created": 1798265681566
+          },
+          "type": "user",
+          "payload": {
+            "text": "WI007:stall"
+          },
+          "delivery": "queue"
+        }
+      }
+    },
+    "parked": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": [
+          {
+            "id": "msg_wi020_files",
+            "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+            "time": {
+              "created": 1798265681553
+            },
+            "type": "user",
+            "payload": {
+              "text": "Review these notes\n第二行",
+              "files": [
+                {
+                  "data": "Rml4dHVyZQ==",
+                  "mime": "text/plain",
+                  "source": {
+                    "type": "uri",
+                    "uri": "file:///<isolated-root>/workspace/sample.txt"
+                  },
+                  "name": "sample.txt"
+                },
+                {
+                  "data": "SGk=",
+                  "mime": "text/plain",
+                  "source": {
+                    "type": "inline"
+                  },
+                  "name": "inline.txt"
+                }
+              ]
+            },
+            "delivery": "steer"
+          },
+          {
+            "id": "msg_wi020_task",
+            "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+            "time": {
+              "created": 1798265681566
+            },
+            "type": "user",
+            "payload": {
+              "text": "WI007:stall"
+            },
+            "delivery": "queue"
+          }
+        ]
+      }
+    },
+    "textOnly": {
+      "status": 400,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "_tag": "InvalidRequestError",
+        "message": "Missing key\n  at [\"delivery\"]",
+        "kind": "Payload"
+      }
+    },
+    "invalidDelivery": {
+      "status": 400,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "_tag": "InvalidRequestError",
+        "message": "Expected Session.Inbox.Delivery\n  at [\"delivery\"]",
+        "kind": "Payload"
+      }
+    },
+    "enqueue": {
+      "status": 204,
+      "contentType": "",
+      "challenge": "",
+      "retryAfter": "",
+      "body": ""
+    },
+    "afterEnqueue": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": [
+          {
+            "id": "msg_wi020_files",
+            "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+            "time": {
+              "created": 1798265681553
+            },
+            "type": "user",
+            "payload": {
+              "text": "Review these notes\n第二行",
+              "files": [
+                {
+                  "data": "Rml4dHVyZQ==",
+                  "mime": "text/plain",
+                  "source": {
+                    "type": "uri",
+                    "uri": "file:///<isolated-root>/workspace/sample.txt"
+                  },
+                  "name": "sample.txt"
+                },
+                {
+                  "data": "SGk=",
+                  "mime": "text/plain",
+                  "source": {
+                    "type": "inline"
+                  },
+                  "name": "inline.txt"
+                }
+              ]
+            },
+            "delivery": "queue"
+          },
+          {
+            "id": "msg_wi020_task",
+            "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+            "time": {
+              "created": 1798265681566
+            },
+            "type": "user",
+            "payload": {
+              "text": "WI007:stall"
+            },
+            "delivery": "queue"
+          }
+        ]
+      }
+    },
+    "sameDelivery": {
+      "status": 409,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "_tag": "ConflictError",
+        "message": "Pending input cannot change to queue: msg_wi020_files",
+        "resource": "msg_wi020_files"
+      }
+    },
+    "parkText": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": {
+          "id": "msg_wi020_text",
+          "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+          "time": {
+            "created": 1798265681622
+          },
+          "type": "user",
+          "payload": {
+            "text": "Original"
+          },
+          "delivery": "steer"
+        }
+      }
+    },
+    "patchWithText": {
+      "status": 204,
+      "contentType": "",
+      "challenge": "",
+      "retryAfter": "",
+      "body": ""
+    },
+    "afterText": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": [
+          {
+            "id": "msg_wi020_files",
+            "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+            "time": {
+              "created": 1798265681553
+            },
+            "type": "user",
+            "payload": {
+              "text": "Review these notes\n第二行",
+              "files": [
+                {
+                  "data": "Rml4dHVyZQ==",
+                  "mime": "text/plain",
+                  "source": {
+                    "type": "uri",
+                    "uri": "file:///<isolated-root>/workspace/sample.txt"
+                  },
+                  "name": "sample.txt"
+                },
+                {
+                  "data": "SGk=",
+                  "mime": "text/plain",
+                  "source": {
+                    "type": "inline"
+                  },
+                  "name": "inline.txt"
+                }
+              ]
+            },
+            "delivery": "queue"
+          },
+          {
+            "id": "msg_wi020_task",
+            "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+            "time": {
+              "created": 1798265681566
+            },
+            "type": "user",
+            "payload": {
+              "text": "WI007:stall"
+            },
+            "delivery": "queue"
+          },
+          {
+            "id": "msg_wi020_text",
+            "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+            "time": {
+              "created": 1798265681622
+            },
+            "type": "user",
+            "payload": {
+              "text": "Original"
+            },
+            "delivery": "queue"
+          }
+        ]
+      }
+    },
+    "cancelText": {
+      "status": 204,
+      "contentType": "",
+      "challenge": "",
+      "retryAfter": "",
+      "body": ""
+    },
+    "parkMetadata": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": {
+          "id": "msg_wi020_extra",
+          "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+          "time": {
+            "created": 1798265681646
+          },
+          "type": "user",
+          "payload": {
+            "text": "Read-only",
+            "metadata": {
+              "kind": "fixture"
+            }
+          },
+          "delivery": "queue"
+        }
+      }
+    },
+    "withMetadata": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": [
+          {
+            "id": "msg_wi020_files",
+            "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+            "time": {
+              "created": 1798265681553
+            },
+            "type": "user",
+            "payload": {
+              "text": "Review these notes\n第二行",
+              "files": [
+                {
+                  "data": "Rml4dHVyZQ==",
+                  "mime": "text/plain",
+                  "source": {
+                    "type": "uri",
+                    "uri": "file:///<isolated-root>/workspace/sample.txt"
+                  },
+                  "name": "sample.txt"
+                },
+                {
+                  "data": "SGk=",
+                  "mime": "text/plain",
+                  "source": {
+                    "type": "inline"
+                  },
+                  "name": "inline.txt"
+                }
+              ]
+            },
+            "delivery": "queue"
+          },
+          {
+            "id": "msg_wi020_task",
+            "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+            "time": {
+              "created": 1798265681566
+            },
+            "type": "user",
+            "payload": {
+              "text": "WI007:stall"
+            },
+            "delivery": "queue"
+          },
+          {
+            "id": "msg_wi020_extra",
+            "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+            "time": {
+              "created": 1798265681646
+            },
+            "type": "user",
+            "payload": {
+              "text": "Read-only",
+              "metadata": {
+                "kind": "fixture"
+              }
+            },
+            "delivery": "queue"
+          }
+        ]
+      }
+    },
+    "removeMetadataFixture": {
+      "status": 204,
+      "contentType": "",
+      "challenge": "",
+      "retryAfter": "",
+      "body": ""
+    },
+    "missingUpdate": {
+      "status": 409,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "_tag": "ConflictError",
+        "message": "Pending input cannot change to queue: msg_unknown",
+        "resource": "msg_unknown"
+      }
+    },
+    "missingCancel": {
+      "status": 204,
+      "contentType": "",
+      "challenge": "",
+      "retryAfter": "",
+      "body": ""
+    },
+    "steer": {
+      "status": 204,
+      "contentType": "",
+      "challenge": "",
+      "retryAfter": "",
+      "body": ""
+    },
+    "running": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": {
+          "ses_d4f034be3ffextWXyDwGEsWJ4P": {
+            "type": "running"
+          }
+        }
+      }
+    },
+    "delivered": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": [
+          {
+            "id": "msg_2b0fcb4a300174GP4LAY1hauR0",
+            "time": {
+              "created": 1798265681059
+            },
+            "type": "model-switched",
+            "model": {
+              "id": "fixture",
+              "providerID": "wi007"
+            }
+          },
+          {
+            "id": "msg_wi020_task",
+            "time": {
+              "created": 1798265681698
+            },
+            "text": "WI007:stall",
+            "type": "user"
+          },
+          {
+            "id": "msg_2b0fcb72c001kAHykqNG15YbLn",
+            "time": {
+              "created": 1798265681761
+            },
+            "type": "assistant",
+            "agent": "build",
+            "model": {
+              "id": "fixture",
+              "providerID": "wi007",
+              "variant": "default"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": ""
+              }
+            ]
+          }
+        ],
+        "cursor": {
+          "previous": "<opaque-cursor>",
+          "next": "<opaque-cursor>"
+        }
+      }
+    },
+    "remaining": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": [
+          {
+            "id": "msg_wi020_files",
+            "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+            "time": {
+              "created": 1798265681553
+            },
+            "type": "user",
+            "payload": {
+              "text": "Review these notes\n第二行",
+              "files": [
+                {
+                  "data": "Rml4dHVyZQ==",
+                  "mime": "text/plain",
+                  "source": {
+                    "type": "uri",
+                    "uri": "file:///<isolated-root>/workspace/sample.txt"
+                  },
+                  "name": "sample.txt"
+                },
+                {
+                  "data": "SGk=",
+                  "mime": "text/plain",
+                  "source": {
+                    "type": "inline"
+                  },
+                  "name": "inline.txt"
+                }
+              ]
+            },
+            "delivery": "queue"
+          }
+        ]
+      }
+    },
+    "lateUpdate": {
+      "status": 409,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "_tag": "ConflictError",
+        "message": "Pending input cannot change to queue: msg_wi020_task",
+        "resource": "msg_wi020_task"
+      }
+    },
+    "lateCancel": {
+      "status": 204,
+      "contentType": "",
+      "challenge": "",
+      "retryAfter": "",
+      "body": ""
+    },
+    "parkDuringExecution": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": {
+          "id": "msg_wi020_cancel",
+          "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+          "time": {
+            "created": 1798265681915
+          },
+          "type": "user",
+          "payload": {
+            "text": "Pending"
+          },
+          "delivery": "queue"
+        }
+      }
+    },
+    "beforeCancel": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": [
+          {
+            "id": "msg_wi020_files",
+            "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+            "time": {
+              "created": 1798265681553
+            },
+            "type": "user",
+            "payload": {
+              "text": "Review these notes\n第二行",
+              "files": [
+                {
+                  "data": "Rml4dHVyZQ==",
+                  "mime": "text/plain",
+                  "source": {
+                    "type": "uri",
+                    "uri": "file:///<isolated-root>/workspace/sample.txt"
+                  },
+                  "name": "sample.txt"
+                },
+                {
+                  "data": "SGk=",
+                  "mime": "text/plain",
+                  "source": {
+                    "type": "inline"
+                  },
+                  "name": "inline.txt"
+                }
+              ]
+            },
+            "delivery": "queue"
+          },
+          {
+            "id": "msg_wi020_cancel",
+            "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+            "time": {
+              "created": 1798265681915
+            },
+            "type": "user",
+            "payload": {
+              "text": "Pending"
+            },
+            "delivery": "queue"
+          }
+        ]
+      }
+    },
+    "cancel": {
+      "status": 204,
+      "contentType": "",
+      "challenge": "",
+      "retryAfter": "",
+      "body": ""
+    },
+    "repeatCancel": {
+      "status": 204,
+      "contentType": "",
+      "challenge": "",
+      "retryAfter": "",
+      "body": ""
+    },
+    "afterCancel": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": [
+          {
+            "id": "msg_wi020_files",
+            "sessionID": "ses_d4f034be3ffextWXyDwGEsWJ4P",
+            "time": {
+              "created": 1798265681553
+            },
+            "type": "user",
+            "payload": {
+              "text": "Review these notes\n第二行",
+              "files": [
+                {
+                  "data": "Rml4dHVyZQ==",
+                  "mime": "text/plain",
+                  "source": {
+                    "type": "uri",
+                    "uri": "file:///<isolated-root>/workspace/sample.txt"
+                  },
+                  "name": "sample.txt"
+                },
+                {
+                  "data": "SGk=",
+                  "mime": "text/plain",
+                  "source": {
+                    "type": "inline"
+                  },
+                  "name": "inline.txt"
+                }
+              ]
+            },
+            "delivery": "queue"
+          }
+        ]
+      }
+    },
+    "historyAfterCancel": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": [
+          {
+            "id": "msg_2b0fcb4a300174GP4LAY1hauR0",
+            "time": {
+              "created": 1798265681059
+            },
+            "type": "model-switched",
+            "model": {
+              "id": "fixture",
+              "providerID": "wi007"
+            }
+          },
+          {
+            "id": "msg_wi020_task",
+            "time": {
+              "created": 1798265681698
+            },
+            "text": "WI007:stall",
+            "type": "user"
+          },
+          {
+            "id": "msg_2b0fcb72c001kAHykqNG15YbLn",
+            "time": {
+              "created": 1798265681761
+            },
+            "type": "assistant",
+            "agent": "build",
+            "model": {
+              "id": "fixture",
+              "providerID": "wi007",
+              "variant": "default"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": ""
+              }
+            ]
+          }
+        ],
+        "cursor": {
+          "previous": "<opaque-cursor>",
+          "next": "<opaque-cursor>"
+        }
+      }
+    },
+    "activeAfterCancel": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "data": {
+          "ses_d4f034be3ffextWXyDwGEsWJ4P": {
+            "type": "running"
+          }
+        }
+      }
+    },
+    "interruptFixture": {
+      "status": 200,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "interrupted": true
+      }
+    },
+    "missingSession": {
+      "status": 404,
+      "contentType": "application/json",
+      "challenge": "",
+      "retryAfter": "",
+      "body": {
+        "_tag": "SessionNotFoundError",
+        "sessionID": "ses_missing",
+        "message": "Session not found: ses_missing"
+      }
+    }
+  }
+}

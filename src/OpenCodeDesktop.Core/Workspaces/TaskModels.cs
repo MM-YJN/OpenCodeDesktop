@@ -16,6 +16,14 @@ public sealed record TaskSubmission(string Id, string Text)
 {
     public IReadOnlyList<PromptAttachment> Files { get; init; } = [];
 }
+public enum InputDelivery { Unknown, Queue, Steer }
+public sealed record QueuedInput(string Id, string SessionId, double Created, InputDelivery Delivery, string? Text,
+    IReadOnlyList<string> FileNames, bool IsSupported)
+{
+    internal bool Matches(QueuedInput? other) => other is not null && Id == other.Id && SessionId == other.SessionId &&
+        Created == other.Created && Delivery == other.Delivery && Text == other.Text && IsSupported == other.IsSupported &&
+        FileNames.SequenceEqual(other.FileNames);
+}
 public sealed record TaskPermission(string Id, string SessionId, string Action, IReadOnlyList<string> Resources, IReadOnlyList<string> Save);
 public sealed record TaskOption(string Value, string Label);
 public sealed record TaskCondition(string Key, string Operator, object Value);
@@ -42,7 +50,7 @@ public sealed record TaskField(string Key, string Type)
 }
 public sealed record TaskForm(string Id, string SessionId, string Title, IReadOnlyList<TaskField> Fields, string State = "pending");
 public sealed record TaskSnapshot(WorkspaceSession Session, bool Active, string? Outcome, double? Idle,
-    TaskModel? Model, string? Agent, IReadOnlyList<string> Inbox, IReadOnlyList<TaskPermission> Permissions, IReadOnlyList<TaskForm> Forms, string? Variant = null);
+    TaskModel? Model, string? Agent, IReadOnlyList<QueuedInput> Inbox, IReadOnlyList<TaskPermission> Permissions, IReadOnlyList<TaskForm> Forms, string? Variant = null);
 public sealed record TaskEvent(string Id, string Type, string? SessionId, string? MessageId, int Ordinal, string? Delta, string? ToolId = null, string? ToolName = null);
 
 /// <summary>Task protocol; implementations perform transport and parsing away from the UI thread.</summary>
@@ -54,6 +62,8 @@ public interface ITaskConnection
     Task SelectModelAsync(string id, TaskModel model, string? variant, CancellationToken cancellationToken);
     Task SelectAgentAsync(string id, string agent, CancellationToken cancellationToken);
     Task SubmitAsync(string id, TaskSubmission submission, CancellationToken cancellationToken);
+    Task UpdateDeliveryAsync(string id, string inputId, InputDelivery delivery, CancellationToken cancellationToken);
+    Task CancelInputAsync(string id, string inputId, CancellationToken cancellationToken);
     Task InterruptAsync(string id, CancellationToken cancellationToken);
     Task ReplyPermissionAsync(string id, string requestId, string decision, CancellationToken cancellationToken);
     Task<TaskForm> FormAsync(string id, string formId, CancellationToken cancellationToken);

@@ -2,7 +2,7 @@ using System.Threading.Channels;
 
 namespace OpenCodeDesktop.Core.Workspaces;
 
-public sealed class SessionTaskState(string id, string directory, string projectId)
+public sealed partial class SessionTaskState(string id, string directory, string projectId)
 {
     public string Id { get; } = id;
     public string Directory { get; } = directory;
@@ -23,7 +23,7 @@ public sealed class SessionTaskState(string id, string directory, string project
     public string? AdmittedSubmissionId { get; internal set; }
     public string? Error { get; internal set; }
     public string Outcome { get; internal set; } = "Ready";
-    public IReadOnlyList<string> Inbox { get; internal set; } = [];
+    public IReadOnlyList<QueuedInput> Inbox { get; internal set; } = [];
     public IReadOnlyList<HistoryMessage> History { get; internal set; } = [];
     public IReadOnlyList<TaskPermission> Permissions { get; internal set; } = [];
     public IReadOnlyList<TaskForm> Forms { get; internal set; } = [];
@@ -58,7 +58,12 @@ public sealed class SessionTaskState(string id, string directory, string project
             AdmittedSubmissionId = AdmittedSubmissionId,
             Outcome = Outcome,
             Inbox = Inbox,
-            History = Conversation,
+            QueueEdits = new(QueueEdits, StringComparer.Ordinal),
+            QueueFeedback = QueueFeedback,
+            QueueChange = QueueChange,
+            CancelledSubmissionId = CancelledSubmissionId,
+            // Submission is retained separately. Its temporary row must not become delivered history on reconnect.
+            History = ProjectConversation(includeSubmission: false),
             Permissions = Permissions,
             Forms = Forms,
             Idle = Idle,
@@ -126,8 +131,10 @@ public sealed class SessionTaskState(string id, string directory, string project
         return new(id, "assistant", string.Join("\n\n", parts.Select(part => part.Text))) { Parts = parts, IsComplete = false };
     }
 
-    public IReadOnlyList<HistoryMessage> Conversation => History.Select(OverlayLiveText)
-        .Concat(Submission is { } submitted && !History.Any(m => m.Id == submitted.Id) ? [new HistoryMessage(submitted.Id, DeliveryUncertain ? "user · delivery uncertain" : "user · accepted / queued", submitted.Text) { FileReferences = submitted.Files.Select(f => new HistoryFileReference(f.IsServer ? f.Uri : "", f.Name)).ToArray() }] : [])
+    public IReadOnlyList<HistoryMessage> Conversation => ProjectConversation(includeSubmission: true);
+
+    private HistoryMessage[] ProjectConversation(bool includeSubmission) => History.Select(OverlayLiveText)
+        .Concat(includeSubmission && Submission is { } submitted && !History.Any(m => m.Id == submitted.Id) ? [new HistoryMessage(submitted.Id, DeliveryUncertain ? "user · delivery uncertain" : "user · accepted / queued", submitted.Text) { FileReferences = submitted.Files.Select(f => new HistoryFileReference(f.IsServer ? f.Uri : "", f.Name)).ToArray() }] : [])
         .Concat(Text.Keys.Select(part => part.Message).Concat(Reasoning.Keys.Select(part => part.Message)).Distinct()
         .Where(id => !History.Any(h => h.Id == id)).Select(LiveMessage))
         .Concat(Tools.Where(t => !History.Any(m => m.Id == t.Key.Message)).Select(t => new HistoryMessage(t.Key.Message + ":" + t.Key.Tool, "tool activity", t.Value))).ToArray();
@@ -350,7 +357,8 @@ public sealed partial class LiveTaskWorkflow : IDisposable
                 long revision = state.Revision;
                 TaskSnapshot snapshot = await _api.TaskSnapshotAsync(state.Id, _lifetime.Token).ConfigureAwait(true);
                 if (snapshot.Session.Id != state.Id || snapshot.Session.Directory != state.Directory || snapshot.Session.ProjectId != state.ProjectId ||
-                    snapshot.Permissions.Any(p => p.SessionId != state.Id) || snapshot.Forms.Any(f => f.SessionId != state.Id))
+                    snapshot.Permissions.Any(p => p.SessionId != state.Id) || snapshot.Forms.Any(f => f.SessionId != state.Id) ||
+                    snapshot.Inbox.Any(input => input.SessionId != state.Id))
                 {
                     throw new WorkspaceException(WorkspaceFailure.Protocol, "Task data belongs to another session. Check the supported server version.");
                 }
@@ -404,7 +412,9 @@ public sealed partial class LiveTaskWorkflow : IDisposable
                 throw new WorkspaceException(WorkspaceFailure.Size, "History is too large to reconcile safely. Delivery remains unresolved.");
             }
 
-            bool deliveryChecked = state.Submission is null || messages.Any(m => m.Id == state.Submission.Id) || snapshot.Inbox.Contains(state.Submission.Id);
+            bool Located(string id) => snapshot.Inbox.Any(input => input.Id == id) || messages.Any(m => m.Id == id);
+            bool deliveryChecked = (state.Submission is null || Located(state.Submission.Id)) &&
+                (state.QueueChange is null || Located(state.QueueChange.Input.Id)) && state.ReviewedInputs.All(Located);
             bool historyBridged = state.History.Count == 0 || messages.Any(m => state.History.Any(old => old.Id == m.Id));
             bool terminalChecked = snapshot.Active || !snapshot.Idle.HasValue || messages.Any(m => m.Kind == "idle");
             if (deliveryChecked && historyBridged && terminalChecked)
@@ -437,13 +447,14 @@ public sealed partial class LiveTaskWorkflow : IDisposable
                 }
             }
         }
-        state.Inbox = snapshot.Inbox;
+        state.ReconcileQueue(snapshot.Inbox, messages);
         state.Model ??= state.Catalog.Models.FirstOrDefault(m => m.Id == snapshot.Model?.Id && m.ProviderId == snapshot.Model.ProviderId);
         state.Variant ??= snapshot.Variant;
         state.Agent ??= state.Catalog.Agents.FirstOrDefault(a => a.Id == snapshot.Agent)?.Id;
         // A server with exactly one agent mode offers no real choice; select it as soon as the catalog confirms it.
         state.Agent ??= state.Catalog.Agents is [TaskAgent only] ? only.Id : null;
-        bool found = state.Submission is { } submitted && (messages.Any(m => m.Id == submitted.Id) || snapshot.Inbox.Contains(submitted.Id));
+        bool queued = state.Submission is { } pending && snapshot.Inbox.Any(input => input.Id == pending.Id);
+        bool found = queued || state.Submission is { } submitted && messages.Any(m => m.Id == submitted.Id);
         if (found)
         {
             state.AdmittedSubmissionId = state.Submission!.Id;
@@ -451,7 +462,7 @@ public sealed partial class LiveTaskWorkflow : IDisposable
             state.DeliveryUncertain = false;
         }
         bool terminal = !snapshot.Active && snapshot.Idle.HasValue && messages.Any(m => m.Kind == "idle") &&
-            (state.Submission is null || state.Accepted && snapshot.Idle != state.SubmissionIdle && found && !snapshot.Inbox.Contains(state.Submission.Id));
+            (state.Submission is null || state.Accepted && snapshot.Idle != state.SubmissionIdle && found && !queued);
         HistoryFailureOutcome? failure = CompletedFailureAfterInput(state, snapshot, messages, found);
         state.Outcome = SnapshotOutcome(snapshot, terminal, failure);
         if (failure is not null || terminal && snapshot.Outcome is "succeeded" or "failed" or "interrupted")
@@ -829,6 +840,11 @@ public sealed partial class LiveTaskWorkflow : IDisposable
 
         if (e.SessionId == state.Id && e.MessageId is { } message)
         {
+            if (e.Type == "session.inbox.cancelled" && state.Submission?.Id == message)
+            {
+                state.CancelledSubmissionId = message;
+            }
+
             if (e.Type.StartsWith("session.tool.", StringComparison.Ordinal) && e.ToolId is { } tool)
             {
                 state.Tools[(message, tool)] = (e.ToolName ?? tool) + " · " + e.Type["session.tool.".Length..];

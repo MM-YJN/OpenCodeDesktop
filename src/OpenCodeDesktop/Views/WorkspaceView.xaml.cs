@@ -298,9 +298,13 @@ public sealed partial class WorkspaceView : UserControl
     private void UpdateComposerLayout(double width)
     {
         // Reserve room only for the actions and selectors currently in use.
-        double required = 460 + (VariantSelector.Visibility == Visibility.Visible ? 120 : 0)
-            + (StopButton.Visibility == Visibility.Visible ? 110 : 0);
-        bool stacked = width < required;
+        bool variant = VariantSelector.Visibility == Visibility.Visible;
+        bool stop = StopButton.Visibility == Visibility.Visible;
+        double required = 460 + (variant ? 120 : 0) + (stop ? 110 : 0);
+        double withIcons = 360 + (variant ? 100 : 0) + (stop ? 52 : 0);
+        bool icons = QueuePanel.Visibility == Visibility.Visible && width < required && width >= withIcons;
+        SendLabel.Visibility = StopLabel.Visibility = icons ? Visibility.Collapsed : Visibility.Visible;
+        bool stacked = width < required && !icons;
         Grid.SetColumnSpan(TaskOptions, stacked ? 2 : 1);
         Grid.SetRow(TaskActions, stacked ? 1 : 0);
         Grid.SetColumn(TaskActions, stacked ? 0 : 1);
@@ -323,19 +327,18 @@ public sealed partial class WorkspaceView : UserControl
     private void UpdateComposerHintVisibility(double height)
     {
         // The conversation height itself changes when the hint appears.
-        ComposerHint.Visibility = height < 600 && ComposerHint.Text == ShellPresentation.SendShortcutHint
+        ComposerHint.Visibility = ComposerHint.Text.Length == 0 || height < 600 && ComposerHint.Text == ShellPresentation.SendShortcutHint
             ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void DetailsLayout_SizeChanged(object sender, SizeChangedEventArgs args)
     {
         bool compact = args.NewSize.Height < 600;
+        UpdateQueueLayout(args.NewSize.Height);
         UpdateComposerHintVisibility(args.NewSize.Height);
         SessionTitle.MaxLines = compact ? 1 : 2;
         DraftBox.MaxHeight = compact ? 68 : 180;
-        DraftBox.MinHeight = compact ? 48 : 68;
         ComposerScroll.MaxHeight = Math.Min(ShellUi.Dimension("ShellComposerMaximumHeight"), args.NewSize.Height * (compact ? 0.5 : 0.4));
-        PendingRequestsScroll.MaxHeight = Math.Min(320, Math.Max(120, args.NewSize.Height * 0.36));
         bool inline = args.NewSize.Width >= ShellUi.Dimension("ShellInspectorInlineThreshold");
         if (_detailsInline != inline)
         {

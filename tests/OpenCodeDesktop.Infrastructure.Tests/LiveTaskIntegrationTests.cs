@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using System.Net.Http.Json;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 using OpenCodeDesktop.Core.Connections;
@@ -101,6 +103,19 @@ public sealed class LiveTaskIntegrationTests
                 Assert.Contains(events, e => e.Type == "session.text.delta" && e.SessionId == session.Id);
                 Assert.Contains(events, e => e.Type == "form.created");
 
+                // Only the test fixture parks a prompt. Production sends retain their existing policy.
+                const string parkedId = "msg_wi020_parked";
+                using HttpRequestMessage park = new(HttpMethod.Post, server.Origin + "/api/session/" + session.Id + "/prompt");
+                park.Headers.Authorization = new("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes("opencode:" + server.Password)));
+                park.Content = JsonContent.Create(new { id = parkedId, text = "Queued fixture", delivery = "steer", resume = false });
+                using HttpResponseMessage parked = await client.SendAsync(park, token);
+                parked.EnsureSuccessStatusCode();
+                QueuedInput pending = Assert.Single((await api.TaskSnapshotAsync(session.Id, token)).Inbox);
+                Assert.True(pending.IsSupported);
+                Assert.Equal(InputDelivery.Steer, pending.Delivery);
+                await api.UpdateDeliveryAsync(session.Id, parkedId, InputDelivery.Queue, token);
+                Assert.Equal(InputDelivery.Queue, Assert.Single((await api.TaskSnapshotAsync(session.Id, token)).Inbox).Delivery);
+
                 using LiveTaskWorkflow recovering = new(api, api);
                 await recovering.OpenDirectoryAsync(location);
                 await recovering.OpenAsync(session);
@@ -122,6 +137,10 @@ public sealed class LiveTaskIntegrationTests
                 await recovered.Task.WaitAsync(TimeSpan.FromSeconds(45), token);
                 Assert.False(recovering.Find(session.Id)!.Stale);
                 Assert.Single(recovering.Find(session.Id)!.Conversation, m => m.Id == inputId);
+                QueuedInput restored = Assert.Single(recovering.Find(session.Id)!.Inbox);
+                Assert.Equal(parkedId, restored.Id);
+                Assert.Equal(InputDelivery.Queue, restored.Delivery);
+                Assert.Equal("Queued fixture", restored.Text);
 
                 // A fresh client has no profile or selection until explicitly supplied.
                 using ServerConnections reopenedConnections = new(new OpenCodeConnectionService(client));
@@ -134,6 +153,11 @@ public sealed class LiveTaskIntegrationTests
                 await reopened.SelectSessionAsync(session.Id);
                 Assert.False(reopened.Tasks!.Find(session.Id)!.Stale);
                 Assert.Single(reopened.Tasks.Find(session.Id)!.Conversation, m => m.Id == inputId);
+                SessionTaskState state = reopened.Tasks.Find(session.Id)!;
+                await reopened.Tasks.CancelInputAsync(state, Assert.Single(state.Inbox));
+                Assert.Empty(state.Inbox);
+                Assert.DoesNotContain(state.Conversation, m => m.Id == parkedId);
+                Assert.Single(state.Conversation, m => m.Id == inputId);
             }
             finally
             {

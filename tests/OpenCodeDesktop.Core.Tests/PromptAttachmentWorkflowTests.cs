@@ -24,7 +24,7 @@ public sealed partial class LiveTaskWorkflowTests
         Assert.True(state.DeliveryUncertain);
         Assert.Equal(file, Assert.Single(submitted.Files));
         Assert.Equal(file, Assert.Single(workspace.CurrentDraft.Files));
-        api.Snapshot = api.Snapshot with { Inbox = [submitted.Id] };
+        api.Snapshot = api.Snapshot with { Inbox = [Pending(submitted.Id)] };
         await workspace.Tasks.RefreshAsync(state);
         Assert.Empty(workspace.Draft);
         Assert.Empty(workspace.CurrentDraft.Files);

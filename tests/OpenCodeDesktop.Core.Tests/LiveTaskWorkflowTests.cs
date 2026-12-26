@@ -123,7 +123,7 @@ public sealed partial class LiveTaskWorkflowTests
         api.History = scenario == "older"
             ? [new(input, "user", "read fixture"), failed, new("old", "idle", "old boundary")]
             : [failed, new(scenario == "different-input" ? "foreign" : input, "user", "read fixture"), new("old", "idle", "old boundary")];
-        api.Snapshot = api.Snapshot with { Active = scenario == "active", Inbox = scenario == "queued" ? [input] : [] };
+        api.Snapshot = api.Snapshot with { Active = scenario == "active", Inbox = scenario == "queued" ? [Pending(input)] : [] };
         await workflow.RefreshAsync(state);
         Assert.NotNull(state.Submission);
         Assert.False(state.CanSend);
@@ -536,7 +536,7 @@ public sealed partial class LiveTaskWorkflowTests
         Assert.Equal("Interrupted", state.Outcome);
         Assert.Contains("Interrupted", state.Status, StringComparison.Ordinal);
         Assert.False(state.Active);
-        Assert.Contains("parked", state.Inbox);
+        Assert.Equal("parked", Assert.Single(state.Inbox).Id);
         Assert.False(state.CanSend);
         Assert.False(state.Stopping);
     }
@@ -640,6 +640,7 @@ public sealed partial class LiveTaskWorkflowTests
         public TaskCatalog Catalog { get; set; } = new([new("model", "provider", "Model")], [new("build", "Build")]);
         public TaskSnapshot Snapshot { get; set; } = new(new("s", "/dir", "project", "Task"), false, null, null, new("model", "provider", "Model"), "build", [], [], []);
         public IReadOnlyList<HistoryMessage> History { get; set; } = [];
+        public IReadOnlyList<HistoryMessage> OlderHistory { get; set; } = [];
         public TaskCompletionSource? PendingSubmit { get; set; }
         public bool LoseAcknowledgement { get; set; }
         public bool RecoverInOlderHistory { get; set; }
@@ -722,9 +723,21 @@ public sealed partial class LiveTaskWorkflowTests
                 throw new WorkspaceException(WorkspaceFailure.Transport, "Lost");
             }
         }
+        public List<(string Session, string Input, InputDelivery? Delivery)> QueueWrites { get; } = [];
+        public Func<Task>? OnQueueWrite { get; set; }
+        public Task UpdateDeliveryAsync(string id, string inputId, InputDelivery delivery, CancellationToken cancellationToken)
+        {
+            QueueWrites.Add((id, inputId, delivery));
+            return OnQueueWrite?.Invoke() ?? Task.CompletedTask;
+        }
+        public Task CancelInputAsync(string id, string inputId, CancellationToken cancellationToken)
+        {
+            QueueWrites.Add((id, inputId, null));
+            return OnQueueWrite?.Invoke() ?? Task.CompletedTask;
+        }
         public Task InterruptAsync(string id, CancellationToken cancellationToken)
         {
-            Snapshot = Snapshot with { Active = false, Outcome = "interrupted", Idle = 3, Inbox = ["parked"] };
+            Snapshot = Snapshot with { Active = false, Outcome = "interrupted", Idle = 3, Inbox = [Pending("parked")] };
             History = [new("idle", "idle", "interrupted")];
             return Task.CompletedTask;
         }
@@ -771,6 +784,7 @@ public sealed partial class LiveTaskWorkflowTests
             }
         }
         public Task<WorkspacePage<HistoryMessage>> HistoryAsync(string id, string? cursor, CancellationToken cancellationToken) => HistoryFailure is { } error ? Task.FromException<WorkspacePage<HistoryMessage>>(error) : Task.FromResult(
+            OlderHistory.Count > 0 ? cursor is null ? new(History, "older") : new(OlderHistory, null) :
             cursor is not null && _submitted is not null ? new WorkspacePage<HistoryMessage>([new(_submitted.Id, "user", _submitted.Text)], null) : new(History, RecoverInOlderHistory && _submitted is not null ? "older" : null));
         public Task<ProjectLocation> ResolveAsync(string directory, CancellationToken cancellationToken) => Task.FromResult(new ProjectLocation(directory, "project"));
         public Task ValidateDirectoryAsync(string directory, CancellationToken cancellationToken) => Task.CompletedTask;

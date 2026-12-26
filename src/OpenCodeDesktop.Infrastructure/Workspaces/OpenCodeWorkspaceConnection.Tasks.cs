@@ -49,8 +49,8 @@ public sealed partial class OpenCodeWorkspaceConnection : ITaskConnection
         }, cancellationToken).ConfigureAwait(false);
         bool active = await RequestAsync(HttpMethod.Get, "/api/session/active", null, 1048576,
             root => root.GetProperty("data").TryGetProperty(id, out _), cancellationToken).ConfigureAwait(false);
-        string[] inbox = await RequestAsync(HttpMethod.Get, Path(id) + "/inbox", null, 4194304,
-            root => root.GetProperty("data").EnumerateArray().Select(i => Required(i, "id")).ToArray(), cancellationToken).ConfigureAwait(false);
+        QueuedInput[] inbox = await RequestAsync(HttpMethod.Get, Path(id) + "/inbox", null, 4194304,
+            root => ReadInbox(root.GetProperty("data"), id), cancellationToken).ConfigureAwait(false);
         TaskPermission[] permissions = await RequestAsync(HttpMethod.Get, Path(id) + "/permission", null, 1048576,
             root => root.GetProperty("data").EnumerateArray().Select(p => new TaskPermission(Required(p, "id"), Required(p, "sessionID"), Required(p, "action"), Strings(p, "resources"), Strings(p, "save"))).ToArray(), cancellationToken).ConfigureAwait(false);
         TaskForm[] forms = await RequestAsync(HttpMethod.Get, Path(id) + "/form", null, 1048576,
@@ -227,9 +227,10 @@ public sealed partial class OpenCodeWorkspaceConnection : ITaskConnection
                 }
 
                 JsonElement d = root.TryGetProperty("data", out JsonElement payload) ? payload : default;
-                await receive(new(EventString(root, "id") ?? "", type, EventSession(d, root), EventString(d, "assistantMessageID"),
+                string? messageId = StringField(d, type.StartsWith("session.inbox.", StringComparison.Ordinal) ? "inboxID" : "assistantMessageID");
+                await receive(new(StringField(root, "id") ?? "", type, EventSession(d, root), messageId,
                     d.ValueKind == JsonValueKind.Object && d.TryGetProperty("ordinal", out JsonElement ordinal) && ordinal.ValueKind == JsonValueKind.Number && ordinal.TryGetInt32(out int index) ? index : 0,
-                    EventString(d, "delta"), EventString(d, "id"), EventString(d, "name"))).ConfigureAwait(false);
+                    StringField(d, "delta"), StringField(d, "id"), StringField(d, "name"))).ConfigureAwait(false);
             }
             else if (text.StartsWith("data:", StringComparison.Ordinal))
             {
@@ -279,31 +280,31 @@ public sealed partial class OpenCodeWorkspaceConnection : ITaskConnection
 
     private static string? EventSession(JsonElement data, JsonElement root)
     {
-        string? session = EventString(data, "sessionID");
+        string? session = StringField(data, "sessionID");
         if (session is null && data.ValueKind == JsonValueKind.Object)
         {
             if (data.TryGetProperty("form", out JsonElement form))
             {
-                session = EventString(form, "sessionID");
+                session = StringField(form, "sessionID");
             }
             if (session is null && data.TryGetProperty("info", out JsonElement info) && info.ValueKind == JsonValueKind.Object &&
                 info.TryGetProperty("metadata", out JsonElement metadata))
             {
-                session = EventString(metadata, "sessionID");
+                session = StringField(metadata, "sessionID");
             }
             if (session is null && data.TryGetProperty("session", out JsonElement nested))
             {
-                session = EventString(data, "session") ?? EventString(nested, "id") ?? EventString(nested, "sessionID");
+                session = StringField(data, "session") ?? StringField(nested, "id") ?? StringField(nested, "sessionID");
             }
         }
         if (session is null && root.TryGetProperty("durable", out JsonElement durable))
         {
-            session = EventString(durable, "aggregateID");
+            session = StringField(durable, "aggregateID");
         }
 
         return session;
     }
 
-    private static string? EventString(JsonElement value, string key) => value.ValueKind == JsonValueKind.Object &&
+    private static string? StringField(JsonElement value, string key) => value.ValueKind == JsonValueKind.Object &&
         value.TryGetProperty(key, out JsonElement property) && property.ValueKind == JsonValueKind.String ? property.GetString() : null;
 }

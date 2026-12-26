@@ -271,7 +271,7 @@ public sealed class SessionOrganizationTests
         public Task<TaskCatalog> CatalogAsync(string directory, CancellationToken cancellationToken) => Task.FromResult(new TaskCatalog([], []));
         public Task<IReadOnlyList<string>> AttentionSessionsAsync(string directory, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<string>>([]);
         public Task<TaskSnapshot> TaskSnapshotAsync(string id, CancellationToken cancellationToken) => Task.FromResult(new TaskSnapshot(Data[id], Pending == "active", null, null, null, null,
-            Pending == "inbox" ? ["input"] : [], Pending == "permission" ? [new("p", id, "read", [], [])] : [], Pending == "form" ? [new("f", id, "Question", [])] : []));
+            Pending == "inbox" ? [new("input", id, 1, InputDelivery.Queue, "Text", [], true)] : [], Pending == "permission" ? [new("p", id, "read", [], [])] : [], Pending == "form" ? [new("f", id, "Question", [])] : []));
         public Task SelectModelAsync(string id, TaskModel model, string? variant, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task SelectAgentAsync(string id, string agent, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task SubmitAsync(string id, TaskSubmission submission, CancellationToken cancellationToken) => Task.CompletedTask;
@@ -280,6 +280,8 @@ public sealed class SessionOrganizationTests
         public Task<TaskForm> FormAsync(string id, string formId, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task ReplyFormAsync(string id, string formId, IReadOnlyDictionary<string, object> answer, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task CancelFormAsync(string id, string formId, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task UpdateDeliveryAsync(string id, string inputId, InputDelivery delivery, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task CancelInputAsync(string id, string inputId, CancellationToken cancellationToken) => throw new NotSupportedException();
         public async Task WatchAsync(Func<TaskEvent, Task> receive, CancellationToken cancellationToken)
         {
             await receive(new("connected", "server.connected", null, null, 0, null));

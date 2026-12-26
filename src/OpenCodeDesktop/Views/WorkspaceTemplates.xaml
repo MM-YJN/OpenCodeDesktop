@@ -27,6 +27,14 @@
             </StackPanel>
         </ContentDialog>
     </DataTemplate>
+    <DataTemplate x:Key="CancelQueuedInputDialogTemplate">
+        <ContentDialog Title="Cancel queued input?" PrimaryButtonText="Cancel input" CloseButtonText="Keep" DefaultButton="Close">
+            <StackPanel Spacing="12">
+                <TextBlock x:Name="InputPreview" Style="{StaticResource ShellBodyStrongTextStyle}" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                <TextBlock Style="{StaticResource ShellSecondaryTextStyle}" Text="Running work and history are unaffected." />
+            </StackPanel>
+        </ContentDialog>
+    </DataTemplate>
     <DataTemplate x:Key="ConversationNoticeTemplate">
         <Border Style="{StaticResource ShellSubtleCardStyle}" Padding="12,9">
             <StackPanel Orientation="Horizontal" Spacing="{StaticResource ShellSpaceSmall}">

@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Microsoft.UI.Xaml.Controls"
+    xmlns:presentation="using:OpenCodeDesktop.Presentation"
     xmlns:views="using:OpenCodeDesktop.Views">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -148,7 +149,13 @@
                     </Grid>
                 </SplitView.Pane>
                 <Grid x:Name="CentralWorkspace" SizeChanged="CentralWorkspace_SizeChanged">
-                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition x:Name="PendingRequestsRow" Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
                     <Border BorderBrush="{ThemeResource ShellBorderBrush}" BorderThickness="{StaticResource ShellHeaderBorderThickness}" Padding="{StaticResource ShellWorkspaceHeaderPadding}">
                         <StackPanel Spacing="8">
                             <Grid ColumnSpacing="8" RowSpacing="2">
@@ -233,19 +240,98 @@
                         </Button>
                     </Grid>
                     <Border x:Name="PendingRequestsSection" Grid.Row="2" Visibility="Collapsed" Background="{ThemeResource ShellWarningSurfaceBrush}" BorderBrush="{ThemeResource ShellBorderBrush}" BorderThickness="0,1,0,1">
-                        <StackPanel>
-                            <Grid Padding="16,10" ColumnSpacing="8">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE7BA;" Style="{StaticResource ShellIconTextStyle}" FontSize="14" Foreground="{ThemeResource ShellWarningBrush}" />
-                                <TextBlock x:Name="PendingRequestsHeading" Grid.Column="1" Text="Waiting for you" Style="{StaticResource ShellBodyStrongTextStyle}" VerticalAlignment="Center" />
-                                <TextBlock x:Name="PendingRequestsCount" Grid.Column="2" Style="{StaticResource ShellCaptionTextStyle}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
-                            </Grid>
-                            <ScrollViewer x:Name="PendingRequestsScroll" MaxHeight="240" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Pending permissions and questions">
+                        <ScrollViewer x:Name="PendingRequestsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Pending permissions and questions">
+                            <StackPanel>
+                                <Grid Padding="16,10" ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE7BA;" Style="{StaticResource ShellIconTextStyle}" FontSize="14" Foreground="{ThemeResource ShellWarningBrush}" />
+                                    <TextBlock x:Name="PendingRequestsHeading" Grid.Column="1" Text="Waiting for you" Style="{StaticResource ShellBodyStrongTextStyle}" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="PendingRequestsCount" Grid.Column="2" Style="{StaticResource ShellCaptionTextStyle}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                                </Grid>
                                 <StackPanel x:Name="PendingRequests" Padding="16,0,16,12" Spacing="10" />
-                            </ScrollViewer>
-                        </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
                     </Border>
-                    <ScrollViewer x:Name="ComposerScroll" Grid.Row="3" MaxHeight="{StaticResource ShellComposerMaximumHeight}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" Padding="{StaticResource ShellComposerMargin}">
+                    <Grid x:Name="QueuePanel" Grid.Row="3" MaxWidth="{StaticResource ShellContentMaximumWidth}" Visibility="Collapsed">
+                        <Border Margin="20,0" Padding="4,2" Style="{StaticResource ShellSubtleCardStyle}">
+                            <StackPanel>
+                                <ListView x:Name="QueueList" MaxHeight="136" SelectionMode="None" AutomationProperties.Name="Queued inputs"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListView.ItemContainerStyle>
+                                        <Style TargetType="ListViewItem">
+                                            <Setter Property="MinHeight" Value="34" />
+                                            <Setter Property="Padding" Value="0" />
+                                            <Setter Property="Margin" Value="0" />
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        </Style>
+                                    </ListView.ItemContainerStyle>
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="presentation:QueuePresentation">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="2" Margin="0,1,6,1">
+                                                <Button Click="EditQueue_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                        Style="{StaticResource ShellQuietButtonStyle}" AutomationProperties.Name="{x:Bind AccessibleName, Mode=OneWay}"
+                                                        ToolTipService.ToolTip="View input and delivery">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+                                                        <FontIcon Glyph="{StaticResource ShellIconClock}" FontSize="14" Foreground="{ThemeResource ShellTextSecondaryBrush}" />
+                                                        <TextBlock Grid.Column="1" Text="{x:Bind Preview}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Visibility="{x:Bind HasFiles}">
+                                                            <FontIcon Glyph="{StaticResource ShellIconAttach}" FontSize="12" />
+                                                            <TextBlock Text="{x:Bind FileCount}" Style="{StaticResource ShellCaptionTextStyle}" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="3" Text="{x:Bind Mode, Mode=OneWay}" Style="{StaticResource ShellCaptionTextStyle}" VerticalAlignment="Center" />
+                                                        <FontIcon Grid.Column="4" Glyph="{StaticResource ShellIconEdit}" Visibility="{x:Bind Supported}" FontSize="12" />
+                                                    </Grid>
+                                                </Button>
+                                                <Button Grid.Column="1" Click="CancelQueue_ClickAsync" Visibility="{x:Bind Supported}" IsEnabled="{x:Bind CanCancel, Mode=OneWay}"
+                                                        Style="{StaticResource ShellQuietButtonStyle}" AutomationProperties.Name="{x:Bind CancelName}" ToolTipService.ToolTip="Cancel input">
+                                                    <FontIcon Glyph="&#xE711;" FontSize="12" />
+                                                </Button>
+                                                <Button Grid.Column="1" Click="RefreshTask_ClickAsync" Visibility="{x:Bind Unsupported}"
+                                                        Style="{StaticResource ShellIconButtonStyle}" AutomationProperties.Name="Refresh queue" ToolTipService.ToolTip="Refresh queue">
+                                                    <FontIcon Glyph="{StaticResource ShellIconRefresh}" FontSize="14" />
+                                                </Button>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                                <Grid x:Name="QueueNotice" ColumnDefinitions="*,Auto,Auto" Margin="8,0,6,0" Visibility="Collapsed">
+                                    <TextBlock x:Name="QueueFeedback" Style="{StaticResource ShellCaptionTextStyle}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                                    <Button x:Name="RefreshQueue" Grid.Column="1" Style="{StaticResource ShellIconButtonStyle}" Click="RefreshTask_ClickAsync"
+                                            AutomationProperties.Name="Refresh queue" ToolTipService.ToolTip="Refresh queue">
+                                        <FontIcon Glyph="{StaticResource ShellIconRefresh}" FontSize="14" />
+                                    </Button>
+                                    <Button Grid.Column="2" Style="{StaticResource ShellQuietButtonStyle}" Click="DismissQueue_Click"
+                                            AutomationProperties.Name="Dismiss queue update" ToolTipService.ToolTip="Dismiss">
+                                        <FontIcon Glyph="&#xE711;" FontSize="12" />
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <FlyoutBase.AttachedFlyout>
+                            <Flyout x:Name="QueueEditor" Placement="Top" Opened="QueueEditor_Opened" Closed="QueueEditor_Closed">
+                                <StackPanel Width="326" Spacing="8">
+                                    <ScrollViewer MaxHeight="144" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                                                  IsTabStop="True" AutomationProperties.Name="Queued input details">
+                                        <StackPanel Spacing="6" Padding="4">
+                                            <TextBlock x:Name="QueueText" Style="{StaticResource ShellSelectableBodyTextStyle}" />
+                                            <TextBlock x:Name="QueueFiles" Style="{StaticResource ShellCaptionTextStyle}" />
+                                        </StackPanel>
+                                    </ScrollViewer>
+                                    <Grid x:Name="QueueActions" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                        <TextBlock Text="Delivery" Style="{StaticResource ShellSecondaryTextStyle}" VerticalAlignment="Center" />
+                                        <ComboBox x:Name="QueueMode" Grid.Column="1" AutomationProperties.Name="Delivery mode" HorizontalAlignment="Stretch"
+                                                  SelectionChanged="QueueMode_SelectionChanged">
+                                            <x:String>Queue</x:String>
+                                            <x:String>Steer</x:String>
+                                        </ComboBox>
+                                        <Button x:Name="SaveQueue" Grid.Column="2" Content="Save" Click="SaveQueue_ClickAsync" Style="{StaticResource AccentButtonStyle}" />
+                                    </Grid>
+                                    <TextBlock x:Name="QueueGuidance" Style="{StaticResource ShellCaptionTextStyle}" AutomationProperties.LiveSetting="Assertive" Visibility="Collapsed" />
+                                </StackPanel>
+                            </Flyout>
+                        </FlyoutBase.AttachedFlyout>
+                    </Grid>
+                    <ScrollViewer x:Name="ComposerScroll" Grid.Row="4" MaxHeight="{StaticResource ShellComposerMaximumHeight}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" Padding="{StaticResource ShellComposerMargin}">
                         <!-- Match the centered conversation column; a MaxWidth-only Stretch child is not centered reliably inside a ScrollViewer. -->
                         <Grid Width="{x:Bind ComposerScroll.ViewportWidth, Mode=OneWay}" MaxWidth="{StaticResource ShellContentMaximumWidth}" HorizontalAlignment="Center">
                             <Border x:Name="ComposerCard" Style="{StaticResource ShellComposerSurfaceStyle}" Margin="20,0" HorizontalAlignment="Stretch">
@@ -301,16 +387,16 @@
                                             <Button x:Name="AttachLocal" Click="AttachLocal_ClickAsync" AutomationProperties.AutomationId="AttachLocal" AutomationProperties.Name="Attach local text file, up to four files, 256 KiB each" ToolTipService.ToolTip="Attach local text file · Up to four UTF-8 text files, 256 KiB each. Local content is captured when attached; server references are read when submitted." Style="{StaticResource ShellQuietButtonStyle}">
                                                 <FontIcon Glyph="&#xE723;" FontSize="14" />
                                             </Button>
-                                            <Button x:Name="StopButton" Style="{StaticResource ShellSecondaryButtonStyle}" Click="StopTask_ClickAsync" Visibility="Collapsed" AutomationProperties.Name="Interrupt task">
+                                            <Button x:Name="StopButton" Style="{StaticResource ShellSecondaryButtonStyle}" Click="StopTask_ClickAsync" Visibility="Collapsed" AutomationProperties.Name="Interrupt task" ToolTipService.ToolTip="Interrupt task">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <FontIcon Glyph="&#xE71A;" Style="{StaticResource ShellIconTextStyle}" FontSize="14" />
-                                                    <TextBlock Text="Interrupt" />
+                                                    <TextBlock x:Name="StopLabel" Text="Interrupt" />
                                                 </StackPanel>
                                             </Button>
                                             <Button x:Name="SendButton" Style="{StaticResource ShellPrimaryButtonStyle}" Click="SendTask_ClickAsync" IsEnabled="False" AutomationProperties.Name="Send task" ToolTipService.ToolTip="Send task (Ctrl+Enter)">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <FontIcon Glyph="&#xE724;" Style="{StaticResource ShellIconTextStyle}" FontSize="14" />
-                                                    <TextBlock Text="Send" FontWeight="SemiBold" />
+                                                    <TextBlock x:Name="SendLabel" Text="Send" FontWeight="SemiBold" />
                                                 </StackPanel>
                                             </Button>
                                         </StackPanel>

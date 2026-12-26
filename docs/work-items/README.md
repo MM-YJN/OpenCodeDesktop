@@ -8,10 +8,10 @@ This is the active index for unfinished work, in intended execution order. Done 
 
 | ID | Task | Type | Status | Dependencies |
 | --- | --- | --- | --- | --- |
-| [WI-020](WI-020-manage-queued-inputs.md) | Inspect and manage queued inputs | Implementation | Ready | WI-014, WI-008, WI-009 |
+| [WI-020](WI-020-manage-queued-inputs.md) | Inspect and manage queued inputs | Implementation | Awaiting Acceptance | WI-014, WI-008, WI-009 |
 | [WI-021](WI-021-fork-revert-session-history.md) | Fork sessions and expose staged revert | Implementation | Ready | WI-016, WI-018, WI-020 |
 
-Next: WI-020. WI-019 was accepted as Done by the user on 2026-10-26 with its documented verification limitations. WI-020 and WI-021 remain Ready and have not started. Follow the row order, checking dependencies before starting each item.
+WI-020 awaits acceptance with dark-theme verification only. WI-021 follows after WI-020 is complete.
 
 ## Shared execution and verification requirements
 

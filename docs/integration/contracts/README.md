@@ -1,5 +1,11 @@
 # OpenCode connection contract provenance
 
+## Queued inputs (WI-020)
+
+Verified on 2026-12-26 against the hash-checked Windows x64 CLI 2.1.4 below. The [inbox slice](opencode-2.1.4-inbox.openapi.json) retains both inbox paths and all 28 referenced schemas. The [verifier](../verify-inbox.ps1) compares the running server's slice structurally, parks prompts with the deterministic loopback provider and checks the authoritative queue, history and execution. [Sanitized evidence](opencode-2.1.4-inbox-evidence.json) covers 34 cases and 12 enqueue, delivery-change, cancellation and delivery events.
+
+The admitted message ID identifies the inbox item, its events and the delivered user message. PATCH accepts a change of `delivery` to `queue` or `steer` and returns 204. Steering can start execution immediately. Text alone returns 400 and an extra text field alongside a valid update is ignored. Repeating the current mode or updating a missing or delivered ID returns 409. DELETE returns 204 even for missing, repeated and delivered IDs. The client checks the resulting state before reporting an outcome. [WI-020](../../work-items/WI-020-manage-queued-inputs.md) records payload limits, race handling and native verification.
+
 ## Session organization (WI-018)
 
 Verified on 2026-10-26 against the same hash-checked 2.1.4 executable below. The [runtime slice](opencode-2.1.4-organization.openapi.json) retains four complete session/history/event path objects and 71 transitive schemas. The [verifier](../verify-session-organization.ps1) structurally compares later runs and uses isolated storage plus the deterministic loopback provider. [Sanitized evidence](opencode-2.1.4-organization-evidence.json) records 36 cases and 36 events: encoded title search, filtered pages, rename validation, archive/restore/no-op, missing sessions, retained messages/files, active-session archive and archived global permission discovery. Owned paths and opaque cursors are replaced; credentials/private content/provider settings are excluded.

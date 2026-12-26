@@ -35,7 +35,6 @@ internal sealed record ComposerPresentation(
     bool CanStop,
     bool IsBusy,
     string Hint,
-    string? QueueLabel,
     string? DeliveryLabel,
     string? AttentionLabel);
 
@@ -74,7 +73,7 @@ internal static class ShellPresentation
             : state.Permissions.Count + state.Forms.Count > 0 ? ShellTone.Warning
             : state.Active ? ShellTone.Accent
             : state.Loading ? ShellTone.Neutral
-            : state.Submission is not null ? (state.DeliveryUncertain ? ShellTone.Danger : ShellTone.Info)
+            : state.Submission is not null || state.Inbox.Count > 0 ? (state.DeliveryUncertain ? ShellTone.Danger : ShellTone.Info)
             : OutcomeTone(state.Outcome);
         string label = state.Stopping ? "Stopping"
             : state.Busy ? "Working"
@@ -82,7 +81,9 @@ internal static class ShellPresentation
             : state.Permissions.Count + state.Forms.Count > 0 ? "Waiting for you"
             : state.Active ? "Running"
             : state.Loading ? "Checking state"
-            : state.Submission is not null ? (state.DeliveryUncertain ? "Delivery uncertain" : "Queued")
+            : state.DeliveryUncertain ? "Delivery uncertain"
+            : state.Inbox.Count > 0 ? "Queued · " + state.Inbox.Count
+            : state.Submission is not null ? "Queued"
             : OutcomeLabel(state.Outcome);
         string glyph = tone switch
         {
@@ -148,14 +149,11 @@ internal static class ShellPresentation
         bool draftCatalogUsable = draftCatalog is { Models.Count: > 0, Agents.Count: > 0 };
         bool hasContent = !string.IsNullOrWhiteSpace(draft) || (workspace.CurrentDraft?.Files.Count ?? 0) > 0;
         bool canSendDraft = composingDraft && hasContent && workspace.CanCreate && draftCatalogUsable;
-        string? queue = state is { Inbox.Count: > 0 } queued
-            ? queued.Inbox.Count + (queued.Inbox.Count == 1 ? " queued input" : " queued inputs")
-            : null;
         string? delivery = state is { DeliveryUncertain: true } ? "Delivery unconfirmed — reconcile before resending." : null;
         int requests = state?.Permissions.Count + state?.Forms.Count ?? 0;
-        string? attention = requests > 0 ? "Waiting for you: " + requests + (requests == 1 ? " request" : " requests") : null;
+        string? attention = requests > 0 && state?.Inbox.Count == 0 ? "Waiting for you: " + requests + (requests == 1 ? " request" : " requests") : null;
         string hint = Hint(available, composingDraft, draftCatalog, draftCatalogUsable, state);
-        return new(available, task.CanSend || canSendDraft, task.CanStop, task.IsBusy, hint, queue, delivery, attention);
+        return new(available, task.CanSend || canSendDraft, task.CanStop, task.IsBusy, hint, delivery, attention);
     }
 
     private static string Hint(bool available, bool composingDraft, TaskCatalog? draftCatalog, bool draftCatalogUsable, SessionTaskState? state) =>
@@ -164,7 +162,7 @@ internal static class ShellPresentation
             : !draftCatalogUsable ? "A usable model and agent are required."
             : "Ctrl+Enter to send. A session is created on the server when you send."
         : state is null ? "Create or select a session to run a task."
-        : state.Loading ? "Checking live state…"
+        : state.Inbox.Count > 0 && !state.Stale ? "" : state.Loading ? "Checking live state…"
         : state.Busy ? "Working. You can interrupt when the server supports it."
         : state.Stale ? "Live state is unavailable. Recover before sending."
         : state.Catalog.Models.Count == 0 || state.Catalog.Agents.Count == 0 ? "A usable model and agent are required."

@@ -79,6 +79,14 @@ public sealed partial class WorkspaceView
 
         var presentation = LiveWorkspacePresentation.From(live);
         ProjectWorkspaceTabs(live);
+        if (_editingInput is { } editing && !OwnsQueue(editing))
+        {
+            QueueEditor.Hide();
+        }
+        if (_cancelConfirmation is { } confirmation && !OwnsQueue(confirmation.Row))
+        {
+            confirmation.Dialog.Hide();
+        }
         OpenProjectState(live);
         SessionTitle.Text = presentation.Title;
         SessionPath.Text = presentation.Path.Replace("\n", " · ", StringComparison.Ordinal);
@@ -92,6 +100,7 @@ public sealed partial class WorkspaceView
             RenderLiveHistory(live, presentation);
             RenderLiveComposer(live, presentation.DraftOwner);
             RenderTaskControls();
+            RenderQueue();
             live.Review.Open(live.Location, live.SelectedSessionId);
             IReadOnlyList<HistoryMessage> reviewHistory = CurrentTask is { Hydrated: true } task
                 ? live.History.Where(item => !task.Conversation.Any(message => message.Id == item.Id)).Concat(task.Conversation).ToArray()
@@ -161,18 +170,13 @@ public sealed partial class WorkspaceView
 
         ComposerPresentation composer = ShellPresentation.Composer(live, CurrentTask, DraftBox.Text);
         string projection = composer.IsAvailable + "|" + composer.CanSend + "|" + composer.CanStop + "|" + composer.IsBusy + "|" +
-            composer.Hint + "|" + composer.QueueLabel + "|" + composer.DeliveryLabel + "|" + composer.AttentionLabel;
+            composer.Hint + "|" + composer.DeliveryLabel + "|" + composer.AttentionLabel;
         if (_composerProjection != projection)
         {
             _composerProjection = projection;
             ComposerHint.Text = composer.Hint;
             ComposerHint.Foreground = composer.IsBusy ? ShellUi.Brush("ShellAccentBrush") : ShellUi.Brush("ShellTextTertiaryBrush");
             ComposerChips.Children.Clear();
-            if (composer.QueueLabel is { } queue)
-            {
-                ComposerChips.Children.Add(ShellUi.Badge(queue, ShellTone.Info, "ShellIconClock"));
-            }
-
             if (composer.DeliveryLabel is { } delivery)
             {
                 ComposerChips.Children.Add(ShellUi.Badge(delivery, ShellTone.Danger, "ShellIconWarning"));

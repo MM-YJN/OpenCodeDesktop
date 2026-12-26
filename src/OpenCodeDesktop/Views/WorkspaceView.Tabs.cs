@@ -68,6 +68,7 @@ public sealed partial class WorkspaceView
 
     private void ProjectSessionNavigationRequested(object? sender, EventArgs args)
     {
+        QueueEditor.Hide();
         SaveWorkspacePosition();
         _live?.Review.Suspend();
         if (_tabs.Active?.IsFiles == true)
